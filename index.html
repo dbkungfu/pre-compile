@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRE.COMPILE</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#080B10">
+<meta name="apple-mobile-web-app-title" content="PRE.COMPILE">
+<meta name="application-name" content="PRE.COMPILE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm pro esports console — precise, quiet, the bot explains itself in one line.
+   IDEA: a match lobby: two loadouts facing off across a VS line, a pick timeline, a stats board.
+   PICTURE: the matchup header (YOU vs BOT loadouts) and the pick timeline under it.
+   COLOUR and TYPE: the player aid's night palette — ink-black panels, teal for you, coral for the bot, gold for the advisor; Tektur for names, Inter for UI.
+   LAYOUT: top bar with Draft / Record tabs; matchup, advisor, pool + log; record tab is KPIs, protocol table, match list. Stacks on phones. */
+:root{color-scheme:dark;--bg:#080B10;--s1:#0E131A;--s2:#141B24;--line:#222D3A;--ink:#E6EDF4;--mut:#93A2B2;--you:#3CE6D6;--bot:#FF5C74;--gold:#F2C14E;--ok:#46D39A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 500px at 0% -10%,rgba(60,230,214,.09),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(255,92,116,.08),transparent 60%)}
+.n{font-family:Tektur,"Arial Narrow",sans-serif;font-weight:500;letter-spacing:.01em}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15}
+h2{font-size:17px}h3{font-size:14px;color:var(--mut);font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:rgba(8,11,16,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1120px;margin:0 auto;padding:10px max(4vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{flex:none}.logo b{font-family:Tektur,sans-serif;font-weight:600;font-size:19px;letter-spacing:.02em}
+.tabs{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:3px}
+.tabs a{color:var(--mut);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:6px;min-height:38px;display:flex;align-items:center}
+.tabs a[aria-current]{background:var(--s2);color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:20px max(4vw,14px) 56px}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;gap:14px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:#3A4A5C}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.pri{background:var(--you);border-color:var(--you);color:#05201E}.pri:hover:not(:disabled){background:#6FF0E4;border-color:#6FF0E4}
+.ghost{background:transparent}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--mut);font-weight:500;background:var(--s2)}
+.seg input:checked+span{color:var(--ink);border-color:var(--you);background:rgba(60,230,214,.08)}
+.seg input:focus-visible+span{outline:2px solid var(--you);outline-offset:2px}
+.hint{color:var(--mut);font-size:13px;margin:8px 0 0}
+.setup{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.setup .go{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.vs{align-self:center;font-family:Tektur,sans-serif;font-size:15px;color:var(--mut);border:1px solid var(--line);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;background:var(--s1)}
+.side{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,var(--s1)),var(--s1))}
+.side header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.side header b{font-family:Tektur,sans-serif;font-weight:600;color:var(--c);font-size:16px;letter-spacing:.04em}
+.side header span{color:var(--mut);font-size:13px}
+.slot{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:8px;border:1px dashed var(--line);margin-top:6px}
+.slot.on{border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:var(--s2)}
+.slot .ix{font-family:Tektur,sans-serif;color:var(--c);font-size:13px;width:16px;flex:none}
+.slot .nm{font-family:Tektur,sans-serif;font-size:16px;display:block}
+.slot .tg{color:var(--mut);font-size:12.5px;display:block;line-height:1.3}
+.slot.empty .nm{color:#566577;font-family:Inter,sans-serif;font-size:13px}
+.you{--c:var(--you)}.bot{--c:var(--bot)}
+.arena{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:0;align-items:stretch;padding:14px 0 6px}
+.arena::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,rgba(60,230,214,.10),transparent 38%,transparent 62%,rgba(255,92,116,.10)),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px);border:1px solid var(--line);pointer-events:none}
+.team{position:relative;padding:0 12px 10px}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;margin:0 -12px 12px;font-family:Tektur,sans-serif;letter-spacing:.12em;color:#05201E;background:var(--c);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.bot .tb{clip-path:polygon(0 0,100% 0,100% 100%,14px 100%);flex-direction:row-reverse;color:#2A0710}
+.you .tb{border-top-left-radius:12px}.bot .tb{border-top-right-radius:12px}
+.tn{font-size:16px;font-weight:600}
+.pips{display:flex;gap:4px}.pips i{width:10px;height:10px;transform:rotate(45deg);border:1.5px solid currentColor;opacity:.55}.pips i.f{background:currentColor;opacity:1}
+.picks{display:grid;gap:8px}
+.pk{--pc:#33414F;position:relative;height:74px;display:flex;flex-direction:column;justify-content:center;padding:0 16px;overflow:hidden;background:linear-gradient(110deg,color-mix(in srgb,var(--pc) 55%,#0B1016) 0%,color-mix(in srgb,var(--pc) 18%,#0B1016) 45%,#0B1016 100%);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.bot .pk{clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);text-align:right;align-items:flex-end;background:linear-gradient(250deg,color-mix(in srgb,var(--pc) 55%,#0B1016) 0%,color-mix(in srgb,var(--pc) 18%,#0B1016) 45%,#0B1016 100%)}
+.pk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);pointer-events:none}
+.pk::after{content:"";position:absolute;top:0;bottom:0;width:4px;background:var(--pc);box-shadow:0 0 14px var(--pc)}
+.you .pk::after{left:0}.bot .pk::after{right:0}
+.pk .gly{position:absolute;width:58px;height:58px;top:8px;opacity:.22;color:var(--pc)}
+.you .pk .gly{right:22px}.bot .pk .gly{left:22px}
+.pk .pn{position:relative;font:500 19px/1.1 Tektur,sans-serif;text-transform:uppercase;letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.pk .ps{position:relative;font-size:11.5px;color:#C3CDD8;letter-spacing:.08em;text-transform:uppercase;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pk.em{background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px),#0B1016}
+.pk.em::after{opacity:.25}
+.pk.em .pn{font-size:13px;color:#566577;letter-spacing:.16em}
+.pk.now{--pc:var(--c)}
+.pk.now .pn{color:var(--c)}
+.pk.now::after{opacity:1;animation:beat 1s ease-in-out infinite}
+.pk.now .pn::after{content:"_";animation:blink 1s steps(1) infinite}
+.pk.now{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 22%,transparent),transparent) -200% 0/60% 100% no-repeat,repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px),#0B1016;animation:sweep 1.6s linear infinite}
+.pk.in{animation:slam .55s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes sweep{to{background-position:300% 0,0 0,0 0}}
+@keyframes beat{50%{opacity:.35}}
+@keyframes blink{50%{opacity:0}}
+@keyframes slam{0%{transform:translateX(var(--from)) scale(1.05);filter:brightness(2.2)}60%{filter:brightness(1.3)}100%{transform:none;filter:none}}
+.you .pk{--from:-30px}.bot .pk{--from:30px}
+.vsx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative}
+.dia{width:58px;height:58px;transform:rotate(45deg);border:1.5px solid var(--gold);background:radial-gradient(circle,rgba(242,193,78,.25),rgba(8,11,16,.95) 70%);box-shadow:0 0 22px rgba(242,193,78,.35),inset 0 0 12px rgba(242,193,78,.3);display:grid;place-items:center}
+.dia span{transform:rotate(-45deg);font:600 20px Tektur,sans-serif;color:var(--gold);letter-spacing:.04em;text-shadow:0 0 10px rgba(242,193,78,.7)}
+.vsx::before{content:"";position:absolute;top:8%;bottom:8%;left:50%;width:1px;background:linear-gradient(transparent,rgba(242,193,78,.5),transparent);z-index:-1}
+.vsl{font:600 11px Inter,sans-serif;letter-spacing:.14em;color:var(--mut);text-align:center;background:var(--bg);padding:2px 4px}
+@media(max-width:560px){.arena{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)}.team{padding:0 4px 8px}.tb{margin:0 -4px 10px;padding:7px 10px}.tn{font-size:13px}.pips i{width:8px;height:8px}
+ .pk{height:64px;padding:0 12px}.pk .pn{font-size:14.5px}.pk .ps{font-size:10px}.pk .gly{width:44px;height:44px;top:10px}.you .pk .gly{right:14px}.bot .pk .gly{left:14px}
+ .dia{width:34px;height:34px}.dia span{font-size:12px}.vsl{display:none}}
+@media(prefers-reduced-motion:reduce){.pk.now,.pk.now::after,.pk.now .pn::after,.pk.in{animation:none}}
+.timeline{display:flex;gap:6px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}
+.tl{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:20px;font-size:12.5px;color:var(--mut);background:var(--s1)}
+.tl i{width:8px;height:8px;border-radius:50%;background:#33414F;font-style:normal}
+.tl.done i{background:var(--c)}.tl.now{border-color:var(--gold);color:var(--ink)}.tl.now i{background:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
+.status{font-weight:600;margin-left:auto}
+.cols{display:grid;gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin-top:14px;align-items:start}
+.adv{border-color:rgba(242,193,78,.45)}
+.adv h2{display:flex;align-items:center;gap:8px}.adv h2 em{font-style:normal;color:var(--gold);font-size:12px;border:1px solid rgba(242,193,78,.5);border-radius:4px;padding:1px 6px}
+.sug{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sug:first-of-type{border-top:0}
+.sug .rk{font-family:Tektur,sans-serif;color:var(--gold)}
+.sug .nm{font-family:Tektur,sans-serif;font-size:16px}.sug .why{color:var(--mut);font-size:13px;display:block}
+.fresh{font:600 11px Inter,sans-serif;color:var(--ok);border:1px solid rgba(70,211,154,.5);border-radius:4px;padding:1px 6px;vertical-align:2px;margin-left:4px;white-space:nowrap}
+.sug button{min-height:38px;padding:6px 14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.toolbar input{flex:1 1 160px;font:16px Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:4px 11px;font-size:13px;font-weight:500;color:var(--mut)}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--you)}
+.pool{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.p{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:11px 12px;min-height:84px;position:relative;background:var(--s1)}
+.p .nm{font-family:Tektur,sans-serif;font-size:16px;font-weight:500}
+.p .st{position:absolute;top:10px;right:10px;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tags em{font-style:normal;font-size:12px;color:var(--mut);background:var(--s2);border-radius:4px;padding:1px 6px}
+.p.rec{border-color:rgba(242,193,78,.7)}.p.rec::after{content:"Suggested";position:absolute;bottom:8px;right:10px;font-size:11px;color:var(--gold)}
+.p.taken{opacity:.38}.p.ty .nm{color:var(--you)}.p.tb .nm{color:var(--bot)}
+.log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0;max-height:420px;overflow:auto}
+.log li{position:relative;padding:8px 0 8px 18px;border-left:1px solid var(--line);margin-left:5px;font-size:13.5px;color:var(--mut)}
+.log li::before{content:"";position:absolute;left:-5px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--c,var(--gold))}
+.log li b{color:var(--c,var(--ink));font-weight:600}
+.result{border-color:rgba(242,193,78,.55);margin-top:14px}
+.result .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.kpi{padding:14px 16px}.kpi span{color:var(--mut);font-size:13px;display:block}.kpi b{font-family:Tektur,sans-serif;font-weight:500;font-size:clamp(26px,5vw,34px);display:block;margin-top:2px}
+.meter{height:8px;border-radius:4px;background:var(--bot);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--you)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12.5px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar2{height:6px;border-radius:3px;background:var(--s2);min-width:60px}.bar2 i{display:block;height:100%;border-radius:3px;background:var(--you)}
+.lb{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lb:first-child{border-top:0}.lb .rk{font-family:Tektur,sans-serif;font-size:17px;text-align:center}
+.lb .nm{font-family:Tektur,sans-serif;font-size:15px;display:block}.lb small{color:var(--mut);font-size:12px}
+.lb .sc{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.lb .sc b{font-size:16px}.lb .sc small{display:block}
+.lb .bar2{grid-column:2/4;height:5px}
+.more{margin-top:8px;width:100%}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow small{color:var(--mut);display:block;font-size:12.5px}
+.badge{font-size:12px;font-weight:700;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.w{background:rgba(70,211,154,.15);color:var(--ok)}.l{background:rgba(255,92,116,.15);color:var(--bot)}.u{background:var(--s2);color:var(--mut)}
+.mini{display:flex;gap:6px}.mini button{min-height:34px;padding:4px 10px;font-size:13px}
+.steps{margin:12px 0 0;padding-left:22px;display:grid;gap:12px;font-size:14.5px;line-height:1.55;color:var(--mut)}.steps b{color:var(--ink);font-weight:600}.steps em{font-style:normal;color:var(--you)}.steps li::marker{font-family:Tektur,sans-serif;color:var(--gold)}
+.gl{display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr);gap:0 14px;margin:6px 0 0}.gl dt{font-family:Tektur,sans-serif;color:var(--you);padding:9px 0;border-top:1px solid var(--line)}.gl dd{margin:0;padding:9px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px;line-height:1.5}
+@media(max-width:480px){.gl{grid-template-columns:minmax(0,1fr)}.gl dd{border-top:0;padding-top:0}}
+.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
+.irow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.irow:first-child{border-top:0}.irow .ib{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--s2);color:var(--c,var(--you))}
+.irow b{font-weight:600;display:block;font-size:14.5px}.irow span{color:var(--mut);font-size:13.5px;line-height:1.4;display:block}
+.gl2{display:grid;gap:0 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.gl2 .irow:first-child{border-top:1px solid var(--line)}
+.gl2 .irow b{font-family:Tektur,sans-serif;font-weight:500;color:var(--ink)}
+h3 .ic{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.why .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.pop{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+.pop::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c) 22%,transparent),transparent 62%);animation:fl 1.15s ease-out forwards}
+.pop .cx{position:relative;overflow:hidden;min-width:min(86vw,260px);padding:20px 26px 18px;border:1px solid var(--c);border-radius:12px;background:rgba(8,11,16,.94);text-align:center;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent),0 0 46px color-mix(in srgb,var(--c) 45%,transparent);animation:popin 1.15s cubic-bezier(.2,.9,.3,1.25) forwards}
+.pop .cx::after{content:"";position:absolute;left:0;right:0;height:40%;top:-40%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c) 30%,transparent),transparent);animation:scan .7s .05s ease-out}
+.pop small{display:block;font:600 11px Inter,sans-serif;letter-spacing:.14em;color:var(--c)}
+.pop b{display:block;font:500 clamp(30px,8vw,40px)/1.1 Tektur,sans-serif;margin:6px 0 8px;animation:glitch .45s steps(2) 2}
+.pop .tags{justify-content:center}
+.pop .cx .ic{width:26px;height:26px;color:var(--c);margin-bottom:2px}
+@keyframes popin{0%{opacity:0;transform:scale(.55) rotateX(40deg)}18%{opacity:1;transform:scale(1.07)}30%{transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94) translateY(-10px)}}
+@keyframes fl{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@keyframes scan{to{top:100%}}
+@keyframes glitch{0%{text-shadow:3px 0 var(--bot),-3px 0 var(--you);transform:translateX(2px)}50%{text-shadow:-3px 0 var(--bot),3px 0 var(--you);transform:translateX(-2px)}100%{text-shadow:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.pop::before,.pop .cx,.pop .cx::after,.pop b{animation:none}.pop .cx{animation:fade 1.1s forwards}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}}
+.p:active:not(:disabled){transform:scale(.97)}
+.backup textarea{width:100%;min-height:90px;margin-top:10px;font:13px ui-monospace,monospace;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:8px}
+.lvls{margin-top:10px}
+.sheet{background:#141416;border:1px solid #3a1c22;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,92,116,.08)}
+.sh-t{padding:10px 12px;font-size:13px;color:#F2D7DB;background:linear-gradient(90deg,#5c1620,#2a1014 70%);border-bottom:2px solid #C8313F}
+.sh-t b{font-family:Tektur,sans-serif;font-weight:500;letter-spacing:.04em;color:#fff}
+.sh-g{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1.25fr) minmax(0,1.55fr) minmax(0,1.6fr) minmax(0,.95fr)}
+.sh-h{background:#2a2a2e;padding:12px 4px 8px;gap:0}
+.sh-h span{position:relative;font:500 11px Tektur,sans-serif;letter-spacing:.08em;color:#E8E8EA;padding:0 6px;text-align:left}
+.sh-h span i{display:grid;place-items:center;width:20px;height:20px;margin-bottom:5px;border-radius:50%;background:#F4F4F5;color:#7a1f2b;font:700 11px Inter,sans-serif;font-style:normal;box-shadow:0 0 0 2px #C8313F}
+.lvls input{position:absolute;opacity:0;pointer-events:none}
+.sh-r{cursor:pointer;color:#fff;font-size:13px;line-height:1.35;border-top:1px solid rgba(0,0,0,.35);position:relative}
+.sh-r>span{padding:10px 6px;border-left:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:center}
+.sh-r>span{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.sh-r>span:first-child{border-left:0;align-items:center;font:600 16px Tektur,sans-serif}
+.sh-r.red{background:#7E2530}.sh-r.gry{background:#5B5E64}
+.sh-r .ok{color:#FFD76A;margin-top:2px}.sh-r .ok .ic{width:14px;height:14px}
+.lvls input:checked+.sh-r{box-shadow:inset 0 0 0 2px #FFD76A,0 0 18px rgba(255,215,106,.35);z-index:1}
+.lvls input:checked+.sh-r>span:first-child{color:#FFD76A}
+.lvls input:focus-visible+.sh-r{outline:2px solid var(--you);outline-offset:-2px}
+.sh-r.cus{background:#1d1d21;border-top:1px dashed #6b2a33}
+.sh-r.cus>span{border-left-color:transparent}
+@media(max-width:560px){.sh-r{font-size:11px}.sh-g{grid-template-columns:minmax(0,.36fr) minmax(0,1.35fr) minmax(0,1.5fr) minmax(0,1.55fr) minmax(0,.95fr)}.sh-r>span{padding:8px 4px}.sh-r>span:first-child{font-size:14px}.sh-h span{font-size:9.5px;padding:0 4px;letter-spacing:.04em}.sh-h span i{width:17px;height:17px;font-size:10px}}
+.lvls input{position:absolute;opacity:0;pointer-events:none}
+.lv{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--s2);cursor:pointer}
+.lvls input:checked+.lv{border-color:var(--bot);background:rgba(255,92,116,.08)}
+.lvls input:focus-visible+.lv{outline:2px solid var(--you);outline-offset:2px}
+.lv .ln{font:600 13px Tektur,sans-serif;color:var(--bot);text-align:center;line-height:1.1}.lv .ln b{display:block;font-size:20px}
+.lv .nm{font-weight:600;font-size:14.5px;display:block}.lv small{display:block;color:var(--mut);font-size:12.5px;line-height:1.4}
+.lv .ok{color:var(--gold)}
+.cbox{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:8px}
+.cbox select{font:15px Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 10px}
+.script .irow{padding:7px 0}.script summary{cursor:pointer;min-height:28px;list-style-position:inside}.script summary::marker{color:var(--bot)}
+.lvdots{display:flex;gap:6px;flex-wrap:wrap}.lvdots span{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font:600 14px Tektur,sans-serif;border:1px solid var(--line);color:var(--mut);background:var(--s2)}
+.lvdots span.c{border-color:var(--gold);color:#2a1d00;background:var(--gold)}.lvdots span.t{border-color:var(--bot);color:var(--bot)}
+.scen{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px) 10px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.bar>.scen,.bar>.scen[hidden]{flex-wrap:wrap!important;gap:6px 8px!important;padding-top:0!important}.bar>.scen[hidden]{display:none!important}.scen .lv1,.scen .ch{flex:none}.scen .lv1{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:6px;background:linear-gradient(90deg,#7E2530,#3a1418);border:1px solid #C8313F}
+.scen .lv1 b{font:600 13px Tektur,sans-serif;background:#F4F4F5;color:#7a1f2b;border-radius:4px;padding:1px 6px}
+.scen .lv1 span{font-weight:600;font-size:13.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scen .lv1 small{font-size:11px;color:#F2D7DB;letter-spacing:.08em;text-transform:uppercase}
+.scen .ch{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:4px 9px;border-radius:6px;background:var(--s2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.scen .ch .ic{width:15px;height:15px;color:var(--bot)}.scen .ch.ct .ic{color:var(--gold)}
+.sheetm{position:fixed;inset:0;z-index:40;background:rgba(3,5,8,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
+.sbox{width:min(100%,760px);max-height:86vh;overflow:auto;background:var(--s1);border:1px solid var(--bot);border-bottom:0;border-radius:14px 14px 0 0;padding:16px max(4vw,14px) 24px;box-shadow:0 -10px 40px rgba(255,92,116,.18);animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(min-width:700px){.sheetm{align-items:center}.sbox{border-radius:14px;border-bottom:1px solid var(--bot)}}
+button.pk{border:0;width:100%;font:inherit;color:inherit;cursor:pointer;border-radius:0;min-height:0}
+button.pk:hover{filter:brightness(1.18)}button.pk:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.pk .swb{position:absolute;top:8px;left:22px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35)}
+.pk .swb .ic{width:13px;height:13px;color:#fff}
+@media(max-width:560px){.pk .swb{left:14px;top:6px;width:20px;height:20px}.pk .swb .ic{width:11px;height:11px}}
+.bturn{margin-top:14px;border:1px solid #C8313F;border-radius:12px;overflow:hidden;background:#141416;box-shadow:0 0 30px rgba(255,92,116,.12)}
+.bt-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 16px;background:linear-gradient(90deg,#7E2530,#3a1418 75%);border-bottom:2px solid #C8313F}
+.bt-h .tag{font:600 12px Inter,sans-serif;letter-spacing:.16em;color:#F2D7DB}
+.bt-h h2{font:500 clamp(22px,5vw,28px)/1.1 Tektur,sans-serif;color:#fff;width:100%;margin:0}
+.bt-h .btlv{font:600 14px Tektur,sans-serif;background:#F4F4F5;color:#7a1f2b;border-radius:5px;padding:2px 8px}
+.bt-h .md{font-size:13px;color:#F2D7DB;border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:2px 8px}
+.bt-note{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#1d1d21;border-bottom:1px solid #2c2c31;font-size:15px;color:#E6E6EA}
+.bt-note .ic{width:22px;height:22px;color:var(--bot)}
+.bt-s{display:grid;grid-template-columns:52px 44px minmax(0,1fr);gap:12px;align-items:center;padding:16px;border-bottom:1px solid #2c2c31}
+.bt-s:nth-child(odd){background:rgba(126,37,48,.22)}
+.bt-s .n{font:500 34px/1 Tektur,sans-serif;color:var(--bot);text-align:center}
+.bt-s .i{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#24242a;color:var(--c,var(--bot))}
+.bt-s .i .ic{width:26px;height:26px}
+.bt-s b{display:block;font:500 clamp(18px,4.4vw,22px)/1.2 Tektur,sans-serif;color:#fff}
+.bt-s span.d{display:block;color:#C9CDD4;font-size:15px;line-height:1.45;margin-top:3px}
+.bt-s.ct{--c:var(--gold);background:rgba(242,193,78,.07);border-bottom:0}.bt-s.ct .n{color:var(--gold);font-size:22px}
+@media(max-width:480px){.bt-s{grid-template-columns:36px 40px minmax(0,1fr);gap:10px;padding:14px 12px}.bt-s .n{font-size:28px}.bt-s .i{width:40px;height:40px}}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+[hidden]{display:none!important}
+.rcols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:820px){.cols,.rcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.bar>div{flex-wrap:nowrap;gap:8px}.logo b{font-size:16px}.logo svg{width:22px;height:22px}.tabs a{padding:6px 9px;font-size:14px;min-height:36px}}
+@media(max-width:560px){.match{grid-template-columns:minmax(0,1fr)}.vs{justify-self:center;width:34px;height:34px;font-size:13px}.status{margin-left:0;width:100%}.log{max-height:260px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}}
+@media(prefers-reduced-motion:no-preference){.slot.new{animation:in .45s ease-out}@keyframes in{from{transform:translateY(-4px);box-shadow:0 0 0 0 var(--c)}to{transform:none;box-shadow:0 0 0 8px transparent}}}
+
+/* ===== visual upgrade ===== */
+body::before{background:radial-gradient(1200px 700px at 0% -10%,rgba(60,230,214,.16),transparent 60%),radial-gradient(1000px 700px at 100% 10%,rgba(255,92,116,.14),transparent 60%),linear-gradient(180deg,rgba(8,11,16,.80),rgba(8,11,16,.93) 45%,rgba(8,11,16,.97)),url(bg.jpg) center top/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+.orb{position:fixed;z-index:-1;width:420px;height:420px;border-radius:50%;filter:blur(80px);opacity:.22;pointer-events:none}
+.orb.a{background:#3CE6D6;top:30%;left:-160px;animation:drift 18s ease-in-out infinite alternate}
+.orb.b{background:#FF5C74;bottom:-120px;right:-140px;animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(120px,-80px) scale(1.15)}}
+.bar{background:rgba(8,11,16,.72);border-bottom:1px solid rgba(60,230,214,.18);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#3CE6D6 30%,#FF5C74 70%,transparent);opacity:.7}
+.logo b{background:linear-gradient(90deg,#fff,#9ff6ee 60%,#3CE6D6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;letter-spacing:.06em}
+.logo svg{filter:drop-shadow(0 0 6px rgba(60,230,214,.7));animation:flick 6s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.4}95%{opacity:1}96%{opacity:.6}}
+.tabs{background:rgba(14,19,26,.7)}
+.tabs a[aria-current]{background:linear-gradient(180deg,rgba(60,230,214,.18),rgba(60,230,214,.06));color:#fff;box-shadow:inset 0 0 0 1px rgba(60,230,214,.45),0 0 14px rgba(60,230,214,.18)}
+.panel{position:relative;background:linear-gradient(180deg,rgba(22,30,40,.80),rgba(12,16,22,.82));border:1px solid rgba(140,180,200,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top:2px solid #3CE6D6;border-left:2px solid #3CE6D6;border-top-left-radius:10px}
+.panel::after{bottom:-1px;right:-1px;border-bottom:2px solid #FF5C74;border-right:2px solid #FF5C74;border-bottom-right-radius:10px}
+.panel h2,.panel h3{letter-spacing:.01em}
+.panel>h2:first-child,.panel>div:first-child>h2{font-family:Tektur,sans-serif;font-weight:500;font-size:19px}
+button{transition:transform .15s,box-shadow .2s,border-color .15s,background .15s}
+button:hover:not(:disabled){transform:translateY(-1px)}
+.pri{position:relative;overflow:hidden;background:linear-gradient(135deg,#5FF3E6,#2BCFC1);box-shadow:0 0 0 1px rgba(60,230,214,.6),0 6px 20px rgba(60,230,214,.28)}
+.pri:hover:not(:disabled){box-shadow:0 0 0 1px #7FF6EC,0 8px 26px rgba(60,230,214,.45)}
+.pri::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+#start{min-height:54px;padding:10px 26px;font:600 17px Tektur,sans-serif;letter-spacing:.08em;text-transform:uppercase;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 1px #7FF6EC,0 0 34px rgba(60,230,214,.55)}}
+.seg span{transition:all .15s}.seg input:checked+span{box-shadow:0 0 14px rgba(60,230,214,.22);background:linear-gradient(180deg,rgba(60,230,214,.16),rgba(60,230,214,.05))}
+.hero{grid-column:1/-1;overflow:hidden;padding:22px 20px}
+.hero .k{font:600 12px Inter,sans-serif;letter-spacing:.2em;color:#FF5C74}
+.hero h1{font:500 clamp(30px,7vw,52px)/1.02 Tektur,sans-serif;margin:6px 0 8px;letter-spacing:.02em;color:#fff;text-shadow:2px 0 #FF5C74,-2px 0 #3CE6D6}
+.hero .ty{font:500 15px ui-monospace,Menlo,monospace;color:#9ff6ee;min-height:1.5em}
+.hero .ty::after{content:"▋";color:#FF5C74;animation:blink 1s steps(1) infinite;margin-left:2px}
+.hero .chips{margin-top:14px}
+.hero .chip{border-color:rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:#dfe7ef}
+.hero .chip b{color:#FFD76A;font-family:Tektur,sans-serif;font-weight:500;margin-right:4px}
+.hero .art{position:absolute;right:-24px;bottom:-34px;width:190px;height:190px;opacity:.09;pointer-events:none;color:#3CE6D6}
+.tabs a{white-space:nowrap}
+@media(max-width:480px){.logo b{letter-spacing:.01em}.hero .art{width:130px;height:130px;right:-18px;bottom:-24px}}
+.sheet{box-shadow:0 0 0 1px rgba(200,49,63,.35),0 14px 40px rgba(126,37,48,.25)}
+.sh-r{transition:filter .15s,transform .15s}.sh-r:hover{filter:brightness(1.15)}
+.lvls input:checked+.sh-r{animation:selglow 1.8s ease-in-out infinite}
+@keyframes selglow{50%{box-shadow:inset 0 0 0 2px #FFD76A,0 0 28px rgba(255,215,106,.55)}}
+.p{--pc:#64748B;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 16%,rgba(14,19,26,.9)),rgba(12,16,22,.9) 55%);border:1px solid color-mix(in srgb,var(--pc) 28%,var(--line));transition:transform .15s,box-shadow .2s,border-color .2s}
+.p::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pc);box-shadow:0 0 12px var(--pc)}
+.p .pg{position:absolute;right:8px;bottom:6px;width:38px;height:38px;color:var(--pc);opacity:.28}
+.p:hover:not(:disabled){transform:translateY(-2px);border-color:var(--pc);box-shadow:0 8px 22px color-mix(in srgb,var(--pc) 30%,transparent)}
+.p .nm{color:#fff}
+.p.rec{border-color:#F2C14E;box-shadow:0 0 0 1px rgba(242,193,78,.5),0 0 18px rgba(242,193,78,.22)}
+.p.rec{padding-bottom:28px}.p.rec::after{content:"★ Suggested";top:auto;bottom:8px;right:auto;left:14px}
+.adv{background:linear-gradient(180deg,rgba(242,193,78,.08),rgba(12,16,22,.85))}
+.sug{transition:background .15s}.sug:hover{background:rgba(255,255,255,.03)}
+.sug .rk{font-size:22px;text-shadow:0 0 10px rgba(242,193,78,.5)}
+.arena{animation:arenaIn .6s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes arenaIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.arena::after{content:"";position:absolute;left:0;right:0;height:60px;top:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(60,230,214,.08),transparent);animation:sweepY 4s linear infinite;border-radius:12px}
+@keyframes sweepY{0%{top:0}100%{top:calc(100% - 60px)}}
+.dia{animation:diaspin 8s linear infinite}.dia span{animation:vsfix 8s linear infinite}
+@keyframes diaspin{from{transform:rotate(45deg)}to{transform:rotate(405deg)}}@keyframes vsfix{from{transform:rotate(-45deg)}to{transform:rotate(-405deg)}}
+.tl{transition:all .2s}.tl.now{box-shadow:0 0 14px rgba(242,193,78,.35)}
+.kpi b{text-shadow:0 0 18px rgba(60,230,214,.25)}
+.bturn{animation:arenaIn .5s ease-out}
+.bt-s{transition:background .2s}.bt-s:hover{background:rgba(255,92,116,.12)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+@media(prefers-reduced-motion:reduce){.orb,.logo svg,.pri::after,#start,.arena,.arena::after,.dia,.dia span,.lvls input:checked+.sh-r,.hero .ty::after{animation:none!important}}
+.cmb{border-color:color-mix(in srgb,var(--sc,#3CE6D6) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#3CE6D6) 14%,rgba(14,19,26,.9)),rgba(12,16,22,.9) 60%);margin-bottom:14px}
+.cmb .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmb .k{font:600 11.5px Inter,sans-serif;letter-spacing:.16em;color:var(--mut)}
+.sty{display:inline-flex;align-items:center;gap:5px;font:600 12px Inter,sans-serif;color:#0b0f14;background:var(--sc);border-radius:20px;padding:3px 10px 3px 7px;align-self:flex-start}
+.sty .ic{width:14px;height:14px}
+.cmb h3.cn{font:500 clamp(22px,5vw,28px)/1.1 Tektur,sans-serif;color:#fff;margin:10px 0 6px;letter-spacing:.02em}
+.cmb .cd{color:#C9D2DC;font-size:14.5px;line-height:1.5;margin:0}
+.ptr{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ptr span{font:500 14px Tektur,sans-serif;padding:5px 10px;border-radius:6px;border:1px solid color-mix(in srgb,var(--pc) 60%,transparent);background:color-mix(in srgb,var(--pc) 16%,transparent);color:#fff}
+.cmb .acts{display:flex;gap:8px;flex-wrap:wrap}
+.cmb .used{font-size:13px;color:var(--ok);margin-top:10px}
+.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.cc{--sc:#3CE6D6;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px;border:1px solid color-mix(in srgb,var(--sc) 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 12%,var(--s1)),var(--s1) 65%);border-radius:10px;min-height:0}
+.cc b{font:500 18px Tektur,sans-serif;color:#fff}.cc small{color:var(--mut);font-size:13px;line-height:1.4;font-weight:400}
+.cc .ptr{margin:2px 0}.cc .ptr span{font-size:12.5px;padding:3px 7px}
+.cc:hover{border-color:var(--sc)}
+.chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc);margin-right:6px}
+.nw{display:inline-block;vertical-align:2px;margin-left:7px;font:700 10px Inter,sans-serif;letter-spacing:.1em;color:#05201E;background:linear-gradient(135deg,#7CF5A9,#46D39A);border-radius:4px;padding:2px 5px;box-shadow:0 0 10px rgba(70,211,154,.55);animation:nwp 2s ease-in-out infinite}
+@keyframes nwp{50%{box-shadow:0 0 16px rgba(70,211,154,.9)}}
+.nwd{font-style:normal;color:#46D39A;font-size:10px;vertical-align:1px;text-shadow:0 0 6px #46D39A}
+.nwline{margin:0 0 6px;color:#7CF5A9;font-size:13px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.nw{animation:none}}
+#adv{display:none!important}
+.favrow{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.14)}
+.favrow .k{font:600 11.5px Inter,sans-serif;letter-spacing:.16em;color:#FF8FA3}
+.favs{display:grid;gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.fv{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border-color:rgba(255,92,116,.45);background:linear-gradient(135deg,rgba(255,92,116,.14),rgba(12,16,22,.9))}
+.fv b{font:500 15px Tektur,sans-serif;color:#fff}.fv small{color:var(--mut);font-size:12.5px;font-weight:500}.st2{color:#FFD76A;font-size:13px;letter-spacing:1px}
+.rbox{text-align:center}
+.rbox h2{font:500 24px Tektur,sans-serif;margin-top:4px}
+.stars{display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
+.stars button{width:52px;height:52px;padding:0;font-size:30px;line-height:1;border-radius:12px;color:#4a5563;background:var(--s2)}
+.stars button.on{color:#FFD76A;border-color:#FFD76A;text-shadow:0 0 14px rgba(255,215,106,.7);transform:scale(1.06)}
+#rFav{margin:12px auto 0;display:inline-flex;gap:8px;align-items:center;border-color:rgba(255,92,116,.5)}
+#rFav[aria-pressed=true]{background:linear-gradient(135deg,#FF5C74,#e23a57);color:#fff;border-color:#FF5C74;box-shadow:0 0 18px rgba(255,92,116,.45)}
+#rFav .hrt{font-size:18px}
+#rName{width:100%;max-width:360px;margin:10px auto 0;display:block;font:16px Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:6px 12px;text-align:center}
+.rbox .ptr{justify-content:center}
+.rbox .acts{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.fxb{min-height:38px;width:40px;padding:0;display:grid;place-items:center;flex:none;background:rgba(14,19,26,.7)}
+.fxb[aria-pressed=true]{color:var(--you);border-color:rgba(60,230,214,.45)}.fxb[aria-pressed=false]{color:var(--mut)}
+.favrow{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.14);display:flex;gap:8px;align-items:stretch}
+.fvq{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;border-color:rgba(255,92,116,.45);background:linear-gradient(135deg,rgba(255,92,116,.14),rgba(12,16,22,.9))}
+.fvq .h{color:#FF5C74;font-size:20px;flex:none}.fvq b{display:block;font:500 15px Tektur,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fvq small{display:block;color:var(--mut);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fvq>span:nth-child(2){flex:1;min-width:0}
+.fva{flex:none;padding:6px 12px;font-size:13px;border-color:rgba(255,92,116,.35);color:#FF8FA3}
+.cmap{display:flex;align-items:center;gap:0;margin-top:8px;overflow-x:auto;padding:6px 2px 8px;scroll-snap-type:x mandatory}
+.cn2{flex:none;width:86px;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;background:var(--s2);scroll-snap-align:start}
+.cn2 .ln{font:500 24px/1 Tektur,sans-serif;color:var(--mut)}.cn2 small{font-size:11px;color:var(--mut);text-align:center;line-height:1.2}
+.st3 i{font-style:normal;color:#3a4552;font-size:14px}.st3 i.on{color:#FFD76A;text-shadow:0 0 8px rgba(255,215,106,.6)}
+.cn2.done{border-color:rgba(255,215,106,.55);background:linear-gradient(180deg,rgba(255,215,106,.12),var(--s2))}.cn2.done .ln{color:#FFD76A}
+.cn2.next{border-color:var(--you);box-shadow:0 0 16px rgba(60,230,214,.35)}.cn2.next .ln{color:var(--you)}
+.cl{flex:none;width:14px;height:2px;background:linear-gradient(90deg,rgba(255,215,106,.5),rgba(60,230,214,.3))}
+.achs{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.ach{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--s2);opacity:.6}
+.ach.done{opacity:1;border-color:rgba(255,215,106,.5);background:linear-gradient(135deg,rgba(255,215,106,.12),var(--s2))}
+.ach .ai,.toast .ai{width:36px;height:36px;flex:none;border-radius:9px;display:grid;place-items:center;background:#1b232d;color:var(--mut)}.ach.done .ai{color:#FFD76A;background:rgba(255,215,106,.14)}
+.ach b{display:block;font:500 15px Tektur,sans-serif}.ach small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.ap{display:block;height:4px;border-radius:2px;background:#26303b;margin:6px 0 2px}.ap i{display:block;height:100%;border-radius:2px;background:var(--you)}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:70;display:flex;gap:10px;align-items:center;padding:10px 16px 10px 10px;border-radius:12px;border:1px solid #FFD76A;background:rgba(14,19,26,.95);box-shadow:0 0 30px rgba(255,215,106,.35);animation:tin 3.4s ease forwards}
+.toast .ai{color:#FFD76A;background:rgba(255,215,106,.15)}.toast small{display:block;font:600 10.5px Inter,sans-serif;letter-spacing:.16em;color:#FFD76A}.toast b{font:500 17px Tektur,sans-serif}
+@keyframes tin{0%{opacity:0;transform:translate(-50%,-16px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+.daily{border-color:rgba(167,139,250,.55);background:linear-gradient(135deg,rgba(167,139,250,.16),rgba(12,16,22,.9) 60%)}
+.dtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.daily .k{font:600 11.5px Inter,sans-serif;letter-spacing:.16em;color:#C4B5FD}
+.dok{font:600 12px Inter,sans-serif;color:var(--ok)}.dn{font:500 clamp(20px,4.6vw,24px)/1.15 Tektur,sans-serif;color:#fff;margin:8px 0 0}
+.md2{font:600 11px Inter,sans-serif;letter-spacing:.1em;color:#C4B5FD;border:1px solid rgba(196,181,253,.4);border-radius:5px;padding:2px 6px;vertical-align:4px;text-transform:uppercase}
+.hero .chip{cursor:pointer;text-decoration:none}
+@media(max-width:480px){.tabs a{padding:6px 8px;font-size:13.5px}.fxb{width:36px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
+.p .nm{padding-right:56px}
+.cmap{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;overflow:visible}.cmap .cl{display:none}.cn2{width:auto}
+@media(max-width:640px){.cmap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.logo b{font-size:15px;letter-spacing:0}.logo{gap:7px}.logo svg{width:22px;height:22px}.tabs a{padding:6px 7px;font-size:13px}.bar>div{gap:8px}}
+/* ===== cyberpunk shapes ===== */
+:root{--c8:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+--c14:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+--par:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+--hexp:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%);
+--notch:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,12px 100%,0 calc(100% - 12px));
+--oct:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);
+--hex:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.panel{border-radius:0;clip-path:var(--c14)}
+.panel::before{top:0;left:0;width:16px;height:16px;border:0;border-radius:0;background:linear-gradient(135deg,transparent 44%,#3CE6D6 44%,#3CE6D6 60%,transparent 60%)}
+.panel::after{bottom:0;right:0;width:16px;height:16px;border:0;border-radius:0;background:linear-gradient(135deg,transparent 40%,#FF5C74 40%,#FF5C74 56%,transparent 56%)}
+.panel{background-image:linear-gradient(180deg,rgba(22,30,40,.80),rgba(12,16,22,.82)),repeating-linear-gradient(90deg,transparent 0 22px,rgba(60,230,214,.03) 22px 23px)}
+button{border-radius:0;clip-path:var(--c8)}
+.pri{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18)}
+.pri:hover:not(:disabled){box-shadow:inset 0 0 0 1px #fff}
+#start{animation:none;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.seg span{border-radius:0;clip-path:var(--par);padding-left:16px;padding-right:16px}
+.chip{clip-path:var(--par);padding-left:14px;padding-right:14px}
+.hero .chip{clip-path:var(--hexp);padding-left:16px;padding-right:16px}
+.sty,.badge,.nw,.md2,.btlv,.bt-h .md,.adv h2 em,.cmb .sty{border-radius:0;clip-path:var(--hexp);padding-left:11px;padding-right:11px}
+.tabs{border-radius:0;clip-path:var(--par);padding:3px 10px}
+.tabs a{border-radius:0;clip-path:var(--par)}
+.fxb{clip-path:var(--hex);width:44px}
+.p{border-radius:0;clip-path:var(--notch)}
+.p::after{}
+.cc,.fvq,.fv{border-radius:0;clip-path:var(--notch)}
+.fva{clip-path:var(--par)}
+.ach{border-radius:0;clip-path:var(--c8)}
+.ach .ai,.toast .ai,.irow .ib,.bt-s .i{border-radius:0;clip-path:var(--hex)}
+.cn2{border-radius:0;clip-path:var(--oct)}
+.cn2.next{box-shadow:inset 0 0 0 2px var(--you),inset 0 0 24px rgba(60,230,214,.25)}
+.cn2.done{box-shadow:inset 0 0 0 1px rgba(255,215,106,.6)}
+.stars button{border-radius:0;clip-path:var(--hex);width:56px}
+.toolbar input,#shQ,#rName,.cbox select,.backup textarea{border-radius:0;clip-path:var(--c8)}
+.sheet{border-radius:0;clip-path:var(--c14)}
+.sbox{border-radius:0;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%,0 22px)}
+.pop .cx{border-radius:0;clip-path:var(--oct)}
+.toast{border-radius:0;clip-path:var(--c8)}
+.scen .lv1,.scen .ch{border-radius:0;clip-path:var(--par);padding-left:12px;padding-right:12px}
+.scen .lv1 b{border-radius:0;clip-path:var(--hexp);padding:1px 9px}
+.tl{border-radius:0;clip-path:var(--hexp);padding-left:12px;padding-right:14px}
+.bturn{border-radius:0;clip-path:var(--c14)}
+.ptr span{border-radius:0;clip-path:var(--par);padding-left:12px;padding-right:12px}
+.ptr span[style]{border:0;box-shadow:inset 0 -2px 0 var(--pc)}
+.tags em{border-radius:0;clip-path:var(--par);padding:1px 8px}
+.p .st{border-radius:0;clip-path:var(--hexp);padding:0 8px}
+.meter,.bar2,.ap{border-radius:0;clip-path:var(--par)}
+.kpi{clip-path:var(--c8)}
+.arena::before{border-radius:0;clip-path:var(--c14)}
+.slot{border-radius:0}
+button.pk,div.pk{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.bot button.pk,.bot div.pk{clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
+.pk .swb{border-radius:0;clip-path:var(--hex)}
+.tb,.tl.now{}
+.dia{clip-path:none}
+.logo svg rect:first-child{rx:0}
+.tabs{clip-path:none;padding:3px}
+.tabs a{clip-path:var(--par);padding:8px 14px}
+.tabs a[aria-current]{box-shadow:inset 0 -2px 0 #3CE6D6;background:linear-gradient(180deg,rgba(60,230,214,.22),rgba(60,230,214,.08))}
+.fxb{border:0;background:rgba(60,230,214,.12);width:42px;min-height:40px}.fxb[aria-pressed=false]{background:rgba(255,255,255,.06)}
+.seg span,.chip,.tabs a,.ptr span,.tags em,.scen .ch{border-color:transparent!important}
+.seg span{background:rgba(255,255,255,.06);box-shadow:inset 0 -2px 0 rgba(255,255,255,.12)}
+.seg input:checked+span{background:linear-gradient(180deg,rgba(60,230,214,.28),rgba(60,230,214,.1));box-shadow:inset 0 -2px 0 #3CE6D6;color:#fff}
+.chip{background:rgba(255,255,255,.06);box-shadow:inset 0 -2px 0 rgba(255,255,255,.12)}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,rgba(60,230,214,.26),rgba(60,230,214,.08));box-shadow:inset 0 -2px 0 #3CE6D6;color:#fff}
+.hero .chip{background:rgba(0,0,0,.35);box-shadow:none}
+.scen .ch{background:rgba(255,255,255,.07)}
+.tl{border-color:transparent;background:rgba(255,255,255,.06)}.tl.now{background:rgba(242,193,78,.2);color:#fff}
+@media(max-width:480px){.logo b{font-size:14px}.tabs a{padding:7px 10px;font-size:13px}.fxb{width:38px;min-height:36px}.bar>div{gap:6px}}
+.md2{border:0!important;background:rgba(196,181,253,.18)}.bt-h .md{border:0!important;background:rgba(255,255,255,.14)}
+@media(max-width:480px){.logo b{font-size:13px}.logo svg{width:20px;height:20px}.logo{gap:5px}.tabs a{padding:7px 8px}}
+.rec0,.rec1{margin:4px 0 8px;display:flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif}
+.rec0{color:var(--mut);font-weight:500}
+.rec1 .rw,.rec1 .rl{clip-path:var(--hexp);padding:2px 10px;font:600 12.5px Tektur,sans-serif}
+.rec1 .rw{background:rgba(70,211,154,.18);color:#7CF5A9}.rec1 .rl{background:rgba(255,92,116,.18);color:#FF8FA3}
+.rbar{flex:0 1 90px;height:6px;background:rgba(255,92,116,.4);clip-path:var(--par)}.rbar i{display:block;height:100%;background:#46D39A}
+.rp{color:var(--mut);font-weight:500}
+.rec0.sm,.rec1.sm{margin:0;font-size:12px}.rec1.sm .rbar{flex-basis:60px}
+.cc{position:relative}
+.cc.blk{opacity:1;cursor:not-allowed;filter:grayscale(1)}
+.cc.blk>*:not(.blko){opacity:.28}
+.blko{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(6,9,13,.55);font:600 13px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FF8FA3;text-align:center;padding:10px}
+.blko .ic{width:26px;height:26px;color:#FF5C74}
+.blko small{font:500 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#E6EDF4}
+button.cc.blk:hover{transform:none}
+.appfoot{max-width:1120px;margin:28px auto 0;padding:14px 0 6px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mut);font-size:12.5px}
+.vtag{font:600 12px Tektur,sans-serif;letter-spacing:.06em;color:#9ff6ee;background:rgba(60,230,214,.12);clip-path:var(--hexp);padding:3px 12px}
+.lver{font:600 10px Tektur,sans-serif;letter-spacing:.06em;color:#9ff6ee;background:rgba(60,230,214,.14);clip-path:var(--hexp);padding:2px 7px;margin-left:6px;vertical-align:3px;-webkit-text-fill-color:#9ff6ee}
+@media(max-width:480px){.lver{display:none}}
+.cust{color:var(--mut);font-style:italic}
+.wcb{display:table;margin:0 0 4px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;clip-path:var(--par);background:rgba(0,229,255,.14);color:var(--you)}
+.wcb.b{background:rgba(255,59,107,.14);color:var(--bot)}
+
+.mrow>div:nth-child(2){display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.hdel{min-height:30px;padding:2px 9px;margin-left:6px;font-size:12px;color:var(--mut)}
+.hdel:hover{color:var(--bot);border-color:var(--bot)}
+.delask{grid-column:1/-1;margin-top:8px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.delask[hidden]{display:none}
+.delask button{min-height:30px;padding:2px 12px;font-size:12px}
+.htnav{display:flex;gap:8px;margin:0 0 14px;position:sticky;top:64px;z-index:5}
+.htnav button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:700;letter-spacing:.04em;clip-path:var(--par);background:rgba(10,18,28,.85);backdrop-filter:blur(8px);border-color:var(--line);color:var(--mut)}
+.htnav button .ic{width:16px;height:16px}
+.htnav button[aria-selected="true"]{color:#001318;background:var(--you);border-color:var(--you)}
+.htp[hidden]{display:none}
+.pawrap{margin:8px 0 4px;padding:10px;background:rgba(6,12,20,.55);border:1px solid var(--line);clip-path:var(--c14)}
+.parea{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.scwarn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:8px 12px;font-size:13px;color:var(--ink);background:rgba(242,193,78,.1);border-left:2px solid var(--gold)}
+.scwarn .ic{width:16px;height:16px;flex:none;color:var(--gold);margin-top:2px}
+.scwarn[hidden]{display:none}
+.sh-p{position:relative}
+.sh-p.rnd .pn{opacity:.28;text-decoration:line-through}
+.sh-p.rnd::after{content:"RANDOM";position:absolute;inset:0;display:grid;place-items:center;font:700 11px Tektur,sans-serif;letter-spacing:.12em;color:#FFD76A;background:rgba(10,12,16,.45);text-shadow:0 0 8px rgba(255,215,106,.6)}
+.starleg{margin:8px 0 2px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+#campPanel,#achPanel{scroll-margin-top:80px}
+.htwarn{background:rgba(255,92,116,.06)}
+.htwarn .il{display:inline;color:var(--ink);font-weight:700}
+.htwarn .cau{display:block;margin-top:6px;padding:6px 10px;font-size:12.5px;color:#FFB3BF;background:rgba(255,92,116,.12);border-left:2px solid var(--bot)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/></symbol><symbol id="i-snd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol><symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol><symbol id="i-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="13" rx="2"/><path d="M12 17v5M9 19.5l3 2.5 3-2.5"/></symbol><symbol id="i-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol><symbol id="i-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2"/></symbol><symbol id="i-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9l6 6M15 9l-6 6"/></symbol><symbol id="i-discard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="11" height="14" rx="2"/><path d="M13 9l7-5M16.5 3.5L20 4l-.5 3.5"/></symbol><symbol id="i-prevent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol><symbol id="i-facedown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 18l8-10M8 12l4.5-5.5M11.5 18l4.5-5.5"/></symbol><symbol id="i-faceup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-covered" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="13" height="13" rx="2"/><rect x="8" y="3" width="13" height="13" rx="2"/></symbol><symbol id="i-uncovered" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="13" height="12" rx="2"/><path d="M14 3h6v6M20 3l-7 7"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></symbol><symbol id="i-return" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-reveal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18M12 3v18M19 3v18"/></symbol><symbol id="i-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></symbol><symbol id="i-value" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3L7.5 21M16.5 3l-2 18M4 9h16.5M3.5 15H20"/></symbol><symbol id="i-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-mid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="7.5" y="10" width="9" height="4" rx="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="7.5" y="14.5" width="9" height="4" rx="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-compile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12.5 15H17"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5V9h-5.5"/></symbol><symbol id="i-cache" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.8 1.8 0 0 1 3.6 0V11M11.6 10V4a1.8 1.8 0 0 1 3.6 0v6M15.2 10.5V7a1.8 1.8 0 0 1 3.6 0v7a7 7 0 0 1-14 0v-2a1.8 1.8 0 0 1 3.6 0"/></symbol><symbol id="i-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-sets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></symbol><symbol id="i-first" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-diff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-4M12 20v-9M18 20V5"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></symbol><symbol id="i-deny" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12h6"/></symbol><symbol id="i-robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5.5H4.5V7A3 3 0 0 0 8 10M16 5.5h3.5V7A3 3 0 0 1 16 10M12 13v4M8 21h8M10 17h4v4"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v4h16v-4"/></symbol><symbol id="i-pick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-game" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13.5" r="1" fill="currentColor"/></symbol></svg>
+<div class="orb a" aria-hidden="true"></div><div class="orb b" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas>
+<script type="application/json" id="combosData">{"version": 1, "note": "Suggested trios based on each protocol's card keywords. Edit freely: the app reads this file.", "styles": {"aggressive": {"label": "Aggressive", "color": "#FF5C74", "icon": "target", "about": "Hit hard and race to compile."}, "defensive": {"label": "Defensive", "color": "#60A5FA", "icon": "prevent", "about": "Protect your lines and outlast the BOT."}, "control": {"label": "Control", "color": "#C084FC", "icon": "control", "about": "Bend the board and your opponent's hand to your will."}, "engine": {"label": "Engine", "color": "#34D399", "icon": "refresh", "about": "Build card advantage, then cash it in."}, "stealth": {"label": "Stealth", "color": "#94A3B8", "icon": "facedown", "about": "Win from face-down plays and hidden information."}, "tempo": {"label": "Tempo", "color": "#FACC15", "icon": "shift", "about": "Stay flexible and move faster than the BOT."}, "comeback": {"label": "Comeback", "color": "#FB923C", "icon": "return", "about": "Strongest when you're behind."}, "fun": {"label": "Fun", "color": "#F472B6", "icon": "dice", "about": "Swingy, surprising and great for a laugh."}, "beginner": {"label": "Beginner", "color": "#3CE6D6", "icon": "pick", "about": "Simple, forgiving trios to learn the game."}, "fan": {"label": "Fan pick", "color": "#A78BFA", "icon": "spark", "about": "Inspired by fan advice on BoardGameGeek."}}, "combos": [{"id": "scorched-earth", "name": "Scorched Earth", "style": "aggressive", "protocols": ["Hate", "Death", "Speed"], "sets": ["A1", "M1"], "description": "Burn the whole board down, then rebuild faster than anyone else. Hate and Death clear the field while Speed refills your hand."}, {"id": "firestorm", "name": "Firestorm", "style": "aggressive", "protocols": ["Fire", "Speed", "Death"], "sets": ["M1"], "description": "Speed's draw pays for Fire's discard costs, so you can throw cards at every problem while Death picks off the BOT's best threats."}, {"id": "vengeful-purge", "name": "Vengeful Purge", "style": "aggressive", "protocols": ["Wrath", "Death", "Hate"], "sets": ["A1", "M1", "M3"], "description": "Three flavours of delete. Nothing the BOT builds survives for long, but watch out for hitting your own stacks."}, {"id": "blitz-compile", "name": "Blitz Compile", "style": "aggressive", "protocols": ["Speed", "Diversity", "Momentum"], "sets": ["A2", "M1", "M3"], "description": "Extra plays push lines to 10, Diversity rewards compiling, and Momentum draws you back up after every compile."}, {"id": "critical-mass", "name": "Critical Mass", "style": "aggressive", "protocols": ["Nova", "Overwhelm", "Smoke"], "sets": ["M2", "M3"], "description": "Cheap face-down plays stack lines sky-high and Nova turns stack size into power. Spectacular when it goes off."}, {"id": "war-machine", "name": "War Machine", "style": "aggressive", "protocols": ["War", "Fire", "Plague"], "sets": ["M1", "M2"], "description": "Forced discards from Plague feed War's reactions while Fire turns your own discards into damage."}, {"id": "snowball", "name": "Snowball", "style": "aggressive", "protocols": ["Pride", "Momentum", "Speed"], "sets": ["M1", "M3"], "description": "Get ahead early with Speed, then let Pride and Momentum keep the lead rolling downhill."}, {"id": "iron-wall", "name": "Iron Wall", "style": "defensive", "protocols": ["Metal", "Ice", "Gravity"], "sets": ["M1", "M2"], "description": "Prevent effects shut the BOT's tricks down while Gravity drags your cards into the line you want to win. Note: a BGG fan ranking puts Metal last, as it needs most of its cards in play to work."}, {"id": "deep-freeze", "name": "Deep Freeze", "style": "defensive", "protocols": ["Metal", "Ice", "Rigid"], "sets": ["A3", "M1", "M2"], "description": "Triple lockdown. Very little moves on the board unless you say so. Slow, but brutally hard to crack. Note: a BGG fan ranking puts Metal last, as it needs most of its cards in play to work."}, {"id": "bunker", "name": "Bunker", "style": "defensive", "protocols": ["Rigid", "Smoke", "Apathy"], "sets": ["A1", "A3", "M2"], "description": "A fortress of face-down cards: Smoke hides them, Apathy powers them up and Rigid stops anyone flipping them."}, {"id": "safe-harbour", "name": "Safe Harbour", "style": "defensive", "protocols": ["Water", "Metal", "Clarity"], "sets": ["M1", "M2"], "description": "Return threatened cards to hand, prevent the rest, and use Clarity's reveals to see trouble coming. Note: a BGG fan ranking puts Metal last, as it needs most of its cards in play to work."}, {"id": "blackout", "name": "Blackout", "style": "defensive", "protocols": ["Inert", "Rigid", "Smoke"], "sets": ["A3", "M2"], "description": "Inert negates face-up effects on both sides, so this trio plays face-down to dodge its own shutdown."}, {"id": "slow-burn", "name": "Slow Burn", "style": "defensive", "protocols": ["Sloth", "Peace", "Time"], "sets": ["M2", "M3"], "description": "Grind the game down to a crawl. Mutual discards and recycling from the trash reward patience."}, {"id": "puppet-master", "name": "Puppet Master", "style": "control", "protocols": ["Lust", "Greed", "Plague"], "sets": ["M1", "M3"], "description": "Force the BOT's plays, repeat your best effects and strip its hand. Many moving parts, huge payoff."}, {"id": "mind-games", "name": "Mind Games", "style": "control", "protocols": ["Love", "Psychic", "Clarity"], "sets": ["A1", "M1", "M2"], "description": "See their hand before you trade with it. Every Love swap becomes a smart one."}, {"id": "grand-strategist", "name": "Grand Strategist", "style": "control", "protocols": ["Chaos", "Psychic", "Gravity"], "sets": ["M1", "M2"], "description": "Rearrange, manipulate and shift until the board looks exactly how you want it."}, {"id": "hand-attack", "name": "Hand Attack", "style": "control", "protocols": ["Plague", "Peace", "War"], "sets": ["M1", "M2"], "description": "Keep the BOT's hand empty and punish every discard. Time your mutual discards for when you're stocked up."}, {"id": "total-exchange", "name": "Total Exchange", "style": "control", "protocols": ["Assimilation", "Fulcrum", "Love"], "sets": ["A1", "A2", "M3"], "description": "Exchange, swap and give-and-take until your opponent's hand is effectively yours."}, {"id": "tug-of-war", "name": "Tug of War", "style": "control", "protocols": ["Lust", "Gravity", "Darkness"], "sets": ["M1", "M3"], "description": "Lust grabs Control while Gravity and Darkness yank cards between lines. The board bends your way."}, {"id": "compile-chain", "name": "Compile Chain", "style": "control", "protocols": ["Unity", "Momentum", "Pride"], "sets": ["A2", "M3"], "description": "Unity links your lanes into one machine, Momentum refuels after each compile and Pride keeps you ahead."}, {"id": "hand-engine", "name": "Hand Engine", "style": "engine", "protocols": ["Gluttony", "Fulcrum", "Clarity"], "sets": ["M2", "M3"], "description": "Draw far past your limit, clear your cache for free and turn a huge hand into Fulcrum power."}, {"id": "recycler", "name": "Recycler", "style": "engine", "protocols": ["Time", "Fire", "Clarity"], "sets": ["M1", "M2"], "description": "Discard for value, pull it back from the trash with Time, and keep drawing with Clarity. Nothing is ever wasted."}, {"id": "echo-chamber", "name": "Echo Chamber", "style": "engine", "protocols": ["Greed", "Mirror", "Fire"], "sets": ["M1", "M2", "M3"], "description": "Repeat effects twice over. Every strong Fire card hits again and again."}, {"id": "bottomless", "name": "Bottomless Deck", "style": "engine", "protocols": ["Speed", "Clarity", "Gluttony"], "sets": ["M1", "M2", "M3"], "description": "Draw, draw and draw again. You will never run out of options."}, {"id": "life-cycle", "name": "Life Cycle", "style": "engine", "protocols": ["Life", "Light", "Spirit"], "sets": ["M1"], "description": "A smooth flip engine: every face-up flip triggers a middle effect and keeps the cards flowing."}, {"id": "shadow-play", "name": "Shadow Play", "style": "stealth", "protocols": ["Smoke", "Light", "Spirit"], "sets": ["M1", "M2"], "description": "Play face-down with Smoke, then flip up with Light and Spirit for two effects from one card."}, {"id": "from-the-shadows", "name": "From the Shadows", "style": "stealth", "protocols": ["Ambush", "Wrath", "Smoke"], "sets": ["M2", "M3"], "description": "Strike from hidden cards. Ambush and Wrath reward face-down plays and punish anything the BOT reveals."}, {"id": "face-down-army", "name": "Face-down Army", "style": "stealth", "protocols": ["Apathy", "Smoke", "Corruption"], "sets": ["A1", "M2"], "description": "Every card goes in face-down and comes out stronger. The BOT never knows what's coming."}, {"id": "overload", "name": "Overload", "style": "stealth", "protocols": ["Overwhelm", "Ambush", "Apathy"], "sets": ["A1", "M3"], "description": "Flood every line with face-down cards. Overwhelm wins more the more you have."}, {"id": "underdog", "name": "Underdog", "style": "comeback", "protocols": ["Envy", "Wrath", "Ambush"], "sets": ["M3"], "description": "Falling behind is part of the plan. Envy catches up while Wrath and Ambush punish the leader."}, {"id": "fight-back", "name": "Fight Back", "style": "comeback", "protocols": ["Envy", "Courage", "Water"], "sets": ["M1", "M2", "M3"], "description": "Compare, catch up and return. Built to claw back a losing game."}, {"id": "adapt", "name": "Adapt", "style": "tempo", "protocols": ["Flexible", "Speed", "Spirit"], "sets": ["A3", "M1"], "description": "Always fitting: draw a lot and shift cards to whichever line is closest to compiling."}, {"id": "draw-reposition", "name": "Draw & Reposition", "style": "tempo", "protocols": ["Speed", "Spirit", "Darkness"], "sets": ["M1"], "description": "The classic all-rounder. Keep your hand full and your cards in the right lines."}, {"id": "shifting-sands", "name": "Shifting Sands", "style": "tempo", "protocols": ["Gravity", "Darkness", "Nova"], "sets": ["M1", "M3"], "description": "Cards never stay put. Shift them into towering Nova stacks wherever the BOT is weakest."}, {"id": "open-roads", "name": "Open Roads", "style": "tempo", "protocols": ["Diversity", "Flexible", "Courage"], "sets": ["A2", "A3", "M2"], "description": "Choice, compare and compile. Spread out and take whichever line opens up."}, {"id": "jackpot", "name": "Jackpot", "style": "fun", "protocols": ["Luck", "Mirror", "Death"], "sets": ["M1", "M2"], "description": "Roll the dice and Mirror the result. A lucky delete happens twice."}, {"id": "total-chaos", "name": "Total Chaos", "style": "fun", "protocols": ["Chaos", "Luck", "Corruption"], "sets": ["M2"], "description": "Nobody knows what happens next, including you. Pure entertainment."}, {"id": "love-hate", "name": "Love-Hate Relationship", "style": "fun", "protocols": ["Love", "Hate", "Apathy"], "sets": ["A1"], "description": "The whole Aux 1 box. Give gifts, burn bridges, then stop caring."}, {"id": "deadly-sins", "name": "Deadly Sins", "style": "fun", "protocols": ["Pride", "Greed", "Wrath"], "sets": ["M3"], "description": "Stay ahead, repeat your best effects and delete anyone who catches up."}, {"id": "sin-spiral", "name": "Sin Spiral", "style": "fun", "protocols": ["Gluttony", "Envy", "Lust"], "sets": ["M3"], "description": "Eat everything, want everything, force everything. Gloriously greedy."}, {"id": "copycat", "name": "Copycat", "style": "fun", "protocols": ["Mirror", "Psychic", "Envy"], "sets": ["M1", "M2", "M3"], "description": "Read their mind, copy their tricks and steal back their lead."}, {"id": "fear-factor", "name": "Fear Factor", "style": "fun", "protocols": ["Fear", "Plague", "Darkness"], "sets": ["M1", "M2"], "description": "Shift and discard until the BOT's lines fall apart in a panic."}, {"id": "first-boot", "name": "First Boot", "style": "beginner", "protocols": ["Speed", "Light", "Life"], "sets": ["M1"], "description": "Simple draw and flip effects. A friendly first trio for learning the game."}, {"id": "elements", "name": "Elements", "style": "beginner", "protocols": ["Fire", "Water", "Ice"], "sets": ["M1", "M2"], "description": "Burn, wash away, freeze. Three clear styles that teach discard, return and prevent."}, {"id": "steady-mind", "name": "Steady Mind", "style": "beginner", "protocols": ["Peace", "Clarity", "Courage"], "sets": ["M2"], "description": "Calm, readable effects with plenty of draw. Hard to make big mistakes."}, {"id": "dark-flip", "name": "Dark Flip", "style": "fan", "protocols": ["Darkness", "Life", "Water"], "sets": ["M1"], "description": "A BGG fan calls Darkness plus a flip protocol the ideal pairing. Here it gets two: Life and Water flip cards while Darkness shifts and manipulates them into place.", "source": "BoardGameGeek fan ranking (user G Z)"}, {"id": "cold-support", "name": "Cold Support", "style": "fan", "protocols": ["Ice", "Darkness", "Spirit"], "sets": ["M1", "M2"], "description": "Fans rate Ice highly as a support protocol. It locks lines down while Darkness and Spirit shift, flip and draw around it.", "source": "BoardGameGeek fan ranking (user G Z)"}, {"id": "slow-poison", "name": "Slow Poison", "style": "control", "protocols": ["Sloth", "Fear", "Corruption"], "sets": ["M2", "M3"], "description": "Maybe later... for you, never for them. Fear and Corruption shift, flip and force discards while Sloth drags the game into a grind the BOT can't win."}, {"id": "harmony", "name": "Harmony", "style": "engine", "protocols": ["Unity", "Assimilation", "Peace"], "sets": ["A2", "M2"], "description": "Together we are strong. Unity links your lanes, Assimilation trades for exactly what you need, and Peace keeps both hands small while you draw."}, {"id": "null-zone", "name": "Null Zone", "style": "defensive", "protocols": ["Inert", "Overwhelm", "Sloth"], "sets": ["A3", "M3"], "description": "Inert switches off face-up effects for everyone, so flood the board face-down with Overwhelm and let Sloth stall until the BOT runs dry."}, {"id": "dead-air", "name": "Dead Air", "style": "stealth", "protocols": ["Inert", "Ambush", "Time"], "sets": ["A3", "M2", "M3"], "description": "Is this thing on? Inert silences the board while Ambush strikes from face-down cards and Time pulls your best plays back from the trash."}, {"id": "united-front", "name": "United Front", "style": "tempo", "protocols": ["Unity", "Diversity", "Flexible"], "sets": ["A2", "A3"], "description": "The whole compile toolkit. Choose, compare and cover across all three lanes, then compile wherever the BOT leaves a gap."}, {"id": "hostile-takeover", "name": "Hostile Takeover", "style": "control", "protocols": ["Assimilation", "Chaos", "Fulcrum"], "sets": ["A2", "M2", "M3"], "description": "Exchange, swap and rearrange until the board no longer looks like the BOT's. Complete exchange, total disorder."}, {"id": "terror-campaign", "name": "Terror Campaign", "style": "aggressive", "protocols": ["Fear", "War", "Luck"], "sets": ["M2"], "description": "Scare cards out of position, punish every discard with War, and let Luck's random deletes finish the job. Loud and unpredictable."}, {"id": "supernova", "name": "Supernova", "style": "fun", "protocols": ["Nova", "Ambush", "Rigid"], "sets": ["A3", "M3"], "description": "Hide a tower of face-down cards with Ambush, lock it in place with Rigid, then let Nova detonate the stack. Devastating critical mass."}]}</script>
+<div class="bar"><div>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="none" stroke="#3CE6D6" stroke-width="1.5"/><path d="M7 9l4 4-4 4" fill="none" stroke="#3CE6D6" stroke-width="2"/><rect x="13" y="16" width="6" height="2" fill="#FF5C74"/></svg><b>PRE.COMPILE</b><span class="lver" id="logoVer"></span></div>
+  <nav class="tabs" aria-label="Sections"><a href="#draft" id="tDraft">Draft</a><a href="#record" id="tRec">Record</a><a href="#howto" id="tHow">How to</a></nav><button class="fxb" id="fxBtn" aria-pressed="true" aria-label="Sound and vibration"></button>
+</div><div id="scenBar" class="scen" hidden></div></div>
+
+<main class="wrap">
+  <section id="setup" class="grid setup">
+    <div class="panel hero"><svg class="art" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-robot"/></svg><div class="k">SOLO PROTOCOL · MAIN 3</div><h1>Beat the BOT</h1><div class="ty" id="ty" aria-live="off"></div><div class="chips" id="heroStats"></div></div>
+    <div class="panel">
+      <h2>New solo match</h2>
+      <h3 style="margin-top:14px"><svg class="ic" aria-hidden="true"><use href="#i-sets"/></svg>Sets you own</h3><div class="seg" id="sets"></div>
+      <p class="hint">All 45 protocols scored from their card keywords.</p>
+      <div id="soloOpts">
+      <h3 style="margin-top:16px"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg>Solo mode</h3><div class="seg" id="smode"></div>
+      <p class="hint" id="smodeHint"></p>
+      <h3 style="margin-top:14px"><svg class="ic" aria-hidden="true"><use href="#i-diff"/></svg>Scenario</h3><div class="lvls" id="lvls"></div>
+      <div id="customBox" hidden class="cbox">
+        <h3>BOT protocols <span class="hint" style="margin:0">(pick 3)</span></h3><div class="chips" id="cprot" style="margin-top:8px"></div>
+        <h3 style="margin-top:12px">Cards played per turn</h3><div class="row" id="cplays" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+        <h3 style="margin-top:12px">Control</h3><div class="seg" id="cctl"></div>
+      </div>
+      </div>
+      <div class="go"><button class="pri" id="start">Start scenario</button><span class="hint" id="startMsg" style="margin:0"></span></div><p class="scwarn" id="scWarn" hidden></p>
+    </div>
+    <div class="panel">
+      <h2>How it works <a href="#howto" style="font-size:13px;color:var(--you);font-weight:500;margin-left:6px">How to</a></h2>
+      <div style="margin-top:8px"><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-diff"/></svg></span><span><b>Choose a scenario</b><span>Regular or Advanced, LVL 1–6</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-pick"/></svg></span><span><b>Pick your 3 protocols</b><span>Suggestions counter the BOT</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg></span><span><b>Play the BOT script</b><span>Always shown during the match</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span><span><b>Log the result</b><span>Clear it to unlock the next level</span></span></div></div>
+      <div id="miniStats" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section id="v-draft" hidden>
+    <div class="arena">
+      <div class="team you"><div class="tb"><span class="tn">PLAYER</span><span class="pips" id="youN"></span></div><div class="picks" id="youSlots"></div></div>
+      <div class="vsx" aria-hidden="true"><div class="dia"><span>VS</span></div><div class="vsl" id="vsl"></div></div>
+      <div class="team bot"><div class="tb"><span class="tn">BOT <small id="botD" style="font-size:10px;letter-spacing:.1em;opacity:.75"></small></span><span class="pips" id="botN"></span></div><div class="picks" id="botSlots"></div></div>
+    </div>
+    <div class="hint" id="swapHint" hidden style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 4px 12px"><span><svg class="ic" aria-hidden="true" style="width:15px;height:15px;color:var(--bot)"><use href="#i-refresh"/></svg> Tap any protocol card to swap it</span><button id="botCombo" style="min-height:38px;border-color:rgba(255,92,116,.55);color:#FF8FA3;background:rgba(255,92,116,.1)"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg> BOT combo</button></div>
+    <section class="bturn" id="botTurn" hidden aria-label="How the BOT plays its turn"></section>
+    <div class="timeline" id="tline"></div>
+    <div class="panel result" id="result" hidden></div>
+    <div class="cols">
+      <div>
+        <div class="panel cmb" id="comboP" hidden></div>
+        <div class="panel adv" id="adv"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Or pick one by one <em>Your turn</em></h2><a href="#poolH" id="toPool" style="font-size:13px;color:var(--you);margin-left:auto;margin-right:8px">See all</a></div><div id="sugs" style="margin-top:6px"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px"><h2 id="poolH" style="margin:0">All protocols <span class="hint" style="font-size:13px;font-weight:500">· tap one to pick</span><span id="nwLegend" class="hint" style="font-size:13px;font-weight:500;margin-left:8px"></span></h2><button id="rand" style="min-height:40px;border-color:var(--gold);color:var(--gold)"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> Random pick</button></div><div class="toolbar"><input id="q" type="search" placeholder="Search protocols or keywords" aria-label="Search protocols"><div class="chips" id="fsets"></div></div>
+        <div class="pool" id="pool"></div>
+      </div>
+      <div class="grid"><details class="panel script" id="script" hidden></details><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Pick log</h2><div class="mini"><button id="undo" class="ghost">Undo</button><button id="quit" class="ghost">Quit</button></div></div><ul class="log" id="log"></ul></div></div>
+    </div>
+  </section>
+
+  <section id="v-record" hidden></section>
+  <section id="v-howto" hidden>
+<nav class="htnav" role="tablist" aria-label="How to pages"><button role="tab" data-ht="solo" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg>Solo play</button><button role="tab" data-ht="terms" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-stack"/></svg>Terms &amp; app</button></nav><div class="htp" data-htp="solo"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div class="panel"><h2>How to use</h2><div style="margin-top:6px"><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-diff"/></svg></span><span><b>1. Choose a scenario</b><span>Regular or Advanced, LVL 1–6, or custom.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg></span><span><b>2. Set up the BOT</b><span>Its 3 protocols are fixed by the scenario.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-pick"/></svg></span><span><b>3. Pick your 3</b><span>Tap a protocol, a suggestion or Random.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-game"/></svg></span><span><b>4. Play</b><span>Follow the BOT script shown at the top.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span><span><b>5. Log the result</b><span>I won or BOT won.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-first"/></svg></span><span><b>6. Next level</b><span>Clear a level to move on.</span></span></div></div></div><div class="panel"><h2>Solo scenarios</h2><p class="hint" style="margin-top:2px">Official Main 3 solo mode. 6 levels in each mode.</p><div style="margin-top:6px"><div class="irow" style="--c:var(--you)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg></span><span><b>Regular</b><span>BOT cards: values only, no commands</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg></span><span><b>Advanced</b><span>BOT cards use their commands</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-faceup"/></svg></span><span><b>Face up</b><span>BOT plays it in the matching line</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-facedown"/></svg></span><span><b>Face down · lowest / highest</b><span>In the BOT's lowest or highest line. Tie: you choose</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-control"/></svg></span><span><b>Losing Control</b><span>Each scenario says what happens when the BOT loses Control. Its queue is its face-down hand.</span></span></div><div class="irow" style="--c:var(--gold);padding-left:18px"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-prevent"/></svg></span><span><b>No effect</b><span>Nothing happens.</span></span></div><div class="irow" style="--c:var(--gold);padding-left:18px"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-draw"/></svg></span><span><b>Draw</b><span>The BOT adds the top card of its own deck to its queue.</span></span></div><div class="irow" style="--c:var(--gold);padding-left:18px"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-discard"/></svg></span><span><b>Steal</b><span>The BOT takes the top card of <b style="display:inline;color:var(--you)">your</b> deck and adds it to its queue. It's out of your deck and plays as a BOT card.</span></span></div><div class="irow" style="--c:var(--gold);padding-left:18px"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-control"/></svg></span><span><b>Rearrange</b><span>You rearrange the protocols, yours or the BOT's.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span><span><b>Custom</b><span>Pick 3 BOT protocols, cards played and Control</span></span></div></div></div></div><div style="margin-top:14px"><div class="panel"><h2><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg> Solo rules · quick</h2><p class="hint" style="margin-top:2px">From the official Main 3 solo rule sheet. All normal rules still apply.</p><h3 style="margin-top:12px;color:var(--gold)">Play area</h3><div class="pawrap"><svg class="parea" viewBox="0 0 360 318" role="img" aria-label="Solo play area: BOT protocols above yours, 3 lines, BOT queue to the right with the front card nearest you"><defs><pattern id="pa-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,92,116,.35)" stroke-width="2"/></pattern></defs><g font-family="inherit" font-size="10" font-weight="700" letter-spacing=".06em"><text x="110" y="14" text-anchor="middle" fill="var(--bot)">BOT SIDE</text><g stroke="var(--mut)" stroke-dasharray="4 4" stroke-width="1" opacity=".6"><line x1="46" y1="22" x2="46" y2="246"/><line x1="110" y1="22" x2="110" y2="246"/><line x1="174" y1="22" x2="174" y2="246"/></g><g fill="rgba(255,92,116,.12)" stroke="var(--bot)" stroke-width="1.5"><rect x="34" y="28" width="24" height="34" rx="3"/></g><text x="46" y="50" text-anchor="middle" fill="var(--bot)" font-size="12">2</text><path d="M62 45 h14" stroke="var(--gold)" stroke-width="1.2"/><text x="79" y="42" fill="var(--gold)" font-size="8" font-weight="600">BOT card,</text><text x="79" y="52" fill="var(--gold)" font-size="8" font-weight="600">faces you</text><g fill="rgba(255,92,116,.16)" stroke="var(--bot)" stroke-width="1.5"><rect x="18" y="72" width="56" height="30" rx="3"/><rect x="82" y="72" width="56" height="30" rx="3"/><rect x="146" y="72" width="56" height="30" rx="3"/></g><g fill="var(--ink)" font-size="9" text-anchor="middle"><text x="46" y="91">BOT 1</text><text x="110" y="91">BOT 2</text><text x="174" y="91">BOT 3</text></g><g fill="rgba(0,229,255,.14)" stroke="var(--you)" stroke-width="1.5"><rect x="18" y="110" width="56" height="30" rx="3"/><rect x="82" y="110" width="56" height="30" rx="3"/><rect x="146" y="110" width="56" height="30" rx="3"/></g><g fill="var(--ink)" font-size="9" text-anchor="middle"><text x="46" y="129">YOU 1</text><text x="110" y="129">YOU 2</text><text x="174" y="129">YOU 3</text></g><g fill="rgba(0,229,255,.1)" stroke="var(--you)" stroke-width="1.5"><rect x="98" y="150" width="24" height="34" rx="3"/></g><text x="110" y="172" text-anchor="middle" fill="var(--you)" font-size="12">4</text><text x="128" y="170" fill="var(--mut)" font-size="8" font-weight="600">your card</text><g fill="var(--mut)" font-size="8" text-anchor="middle"><text x="46" y="258">LINE 1</text><text x="110" y="258">LINE 2</text><text x="174" y="258">LINE 3</text></g><text x="110" y="234" text-anchor="middle" fill="var(--you)">YOUR SIDE</text><text x="292" y="14" text-anchor="middle" fill="var(--bot)">BOT QUEUE</text><text x="292" y="26" text-anchor="middle" fill="var(--mut)" font-size="8" font-weight="600">its face-down hand</text><g stroke="var(--bot)" stroke-width="1.5" fill="url(#pa-h)"><rect x="250" y="38" width="30" height="40" rx="3"/><rect x="290" y="62" width="30" height="40" rx="3"/><rect x="250" y="86" width="30" height="40" rx="3"/><rect x="290" y="110" width="30" height="40" rx="3"/></g><rect x="250" y="134" width="30" height="40" rx="3" fill="rgba(255,92,116,.35)" stroke="var(--gold)" stroke-width="2"/><text x="232" y="56" text-anchor="end" fill="var(--mut)" font-size="8" font-weight="600">BACK</text><text x="232" y="66" text-anchor="end" fill="var(--mut)" font-size="7" font-weight="600">new cards</text><path d="M240 70 V150" stroke="var(--mut)" stroke-width="1" marker-end="url(#pa-a)"/><defs><marker id="pa-a" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--gold)"/></marker></defs><text x="265" y="188" text-anchor="middle" fill="var(--gold)" font-size="9">FRONT</text><text x="265" y="198" text-anchor="middle" fill="var(--gold)" font-size="8" font-weight="600">plays first</text><g fill="rgba(255,92,116,.1)" stroke="var(--bot)" stroke-width="1.2"><rect x="306" y="168" width="30" height="40" rx="3"/><rect x="303" y="165" width="30" height="40" rx="3"/></g><text x="318" y="190" text-anchor="middle" fill="var(--bot)" font-size="7">DECK</text><g fill="rgba(0,229,255,.1)" stroke="var(--you)" stroke-width="1.2"><rect x="70" y="272" width="22" height="30" rx="3"/><rect x="86" y="270" width="22" height="30" rx="3"/><rect x="102" y="268" width="22" height="30" rx="3"/><rect x="118" y="270" width="22" height="30" rx="3"/><rect x="134" y="272" width="22" height="30" rx="3"/></g><text x="110" y="314" text-anchor="middle" fill="var(--you)" font-size="8">YOUR HAND</text><g fill="rgba(0,229,255,.1)" stroke="var(--you)" stroke-width="1.2"><rect x="196" y="272" width="22" height="30" rx="3"/><rect x="193" y="269" width="22" height="30" rx="3"/></g><text x="204" y="314" text-anchor="middle" fill="var(--you)" font-size="8">DECK</text></g></svg></div><h3 style="margin-top:14px;color:var(--gold)">Setup</h3><div class="gl2"><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg></span><span><b>BOT protocols</b><span>Place them left to right in the scenario's order.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-pick"/></svg></span><span><b>Your protocols</b><span>Any 3 of the rest, in any order.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-sets"/></svg></span><span><b>Decks</b><span>Each side shuffles its 18 cards. Both draw 5.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-stack"/></svg></span><span><b>BOT's queue</b><span>The BOT's 5 cards sit face down in a row. This is its hand.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-first"/></svg></span><span><b>First game?</b><span>You: Fulcrum, Overwhelm, Momentum. BOT: Regular LVL 1.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">BOT's turn</h3><div class="gl2"><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-first"/></svg></span><span><b>You go first</b><span>Both sides use the normal turn phases.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Play from the front</b><span>The BOT plays the front card of its queue, the one closest to you. It plays as many as the scenario says, one at a time.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-faceup"/></svg></span><span><b>Face up or down</b><span>Face up goes in its matching line. Face down goes where the scenario says.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><span><b>Empty queue</b><span>The BOT refreshes. Drawn cards go to the back of the queue in order.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-covered"/></svg></span><span><b>Orientation</b><span>Turn the BOT's cards to face you.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">BOT with Control</h3><div class="gl2"><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-control"/></svg></span><span><b>Must compile or refresh?</b><span>1. The BOT loses Control. 2. Do the scenario's Control effect. 3. Then compile or refresh.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-deny"/></svg></span><span><b>No rearrange</b><span>The BOT never rearranges your protocols the normal way.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">Special cases</h3><div class="gl2"><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-diff"/></svg></span><span><b>BOT must decide</b><span>You decide for it. Pick what's best for you.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-stack"/></svg></span><span><b>Too few cards</b><span>It plays all the cards left in its queue.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-discard"/></svg></span><span><b>BOT discards</b><span>From the front of the queue backwards, as many as it can.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-facedown"/></svg></span><span><b>Can't play face up</b><span>It plays face down in a line you choose.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg></span><span><b>Card added or returned</b><span>It goes to the back of the queue. Several at once: shuffle, then add one by one.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">Victory</h3><div class="gl2"><div class="irow" style="--c:var(--ok)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span><span><b>You win</b><span>Compile all 3 of your protocols first.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-compile"/></svg></span><span><b>BOT wins</b><span>It compiles all 3, or compiles an already compiled protocol again.</span></span></div></div></div></div></div><div class="htp" data-htp="terms" hidden><div class="panel"><h2>Game terms</h2><p class="hint" style="margin-top:2px">Matches the official Key Terms card.</p><h3 style="margin-top:14px;color:var(--gold)">The field</h3><div class="gl2"><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-sets"/></svg></span><span><b>Field</b><span>The main play area: 3 lines.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-line"/></svg></span><span><b>Line</b><span>1 protocol and 1 stack per player.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-stack"/></svg></span><span><b>Stack</b><span>Your cards in a line. No limit; can be empty.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-value"/></svg></span><span><b>Value</b><span>Card number. Face-down = 2.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">Card states</h3><div class="gl2"><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-faceup"/></svg></span><span><b>Face-up</b><span>Text shows. Must match its line.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-facedown"/></svg></span><span><b>Face-down</b><span>Hidden. Any line, value 2, no text.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-covered"/></svg></span><span><b>Covered</b><span>Has another card on top of it.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-uncovered"/></svg></span><span><b>Uncovered</b><span>End of the stack, furthest from the protocol.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">Commands</h3><div class="gl2"><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg></span><span><b>Top</b><span>On while face-up, even covered.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-mid"/></svg></span><span><b>Middle</b><span>Fires on play, flip up or uncover.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg></span><span><b>Bottom</b><span>On only while uncovered.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">Actions</h3><div class="gl2"><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Play</b><span>Hand → field.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-shift"/></svg></span><span><b>Shift</b><span>Move to another line on the same side. The card it uncovers fires.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></span><span><b>Flip</b><span>Turn a field card face-up or face-down.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg></span><span><b>Delete</b><span>Field → owner's trash.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-discard"/></svg></span><span><b>Discard</b><span>Your hand → owner's trash.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-draw"/></svg></span><span><b>Draw</b><span>Top of your deck → hand.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg></span><span><b>Return</b><span>Field → owner's hand.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-reveal"/></svg></span><span><b>Reveal</b><span>Show hidden info, then put it back with no effect.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><span><b>Rearrange</b><span>Change the position of protocols.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-prevent"/></svg></span><span><b>Prevent</b><span>Stop an action.</span></span></div></div><h3 style="margin-top:14px;color:var(--gold)">Turn</h3><div class="gl2"><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-compile"/></svg></span><span><b>Compile</b><span>Delete all cards in the line, flip protocol to compiled. Already compiled: draw from your opponent's deck.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><span><b>Refresh</b><span>Draw until you have 5 cards.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-cache"/></svg></span><span><b>Clear Cache</b><span>Discard down to 5 cards.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-control"/></svg></span><span><b>Control</b><span>Lead 2 lines. On compile or refresh, rearrange protocols.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></span><span><b>Trash</b><span>Your discard pile for discarded and deleted cards.</span></span></div></div></div><div class="panel" style="margin-top:14px"><h2><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Important tips</h2><p class="hint" style="margin-top:2px">Rules players often get wrong.</p><div class="gl2" style="margin-top:6px"><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg></span><span><b>Delete isn't forever</b><span>Deleted cards go to the trash. When your deck runs out, shuffle your trash into a new deck.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-facedown"/></svg></span><span><b>Face-down goes anywhere</b><span>Play it in any line. It's worth 2 and has no text, until it's flipped.</span></span></div><div class="irow" style="--c:var(--you)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-mid"/></svg></span><span><b>Uncovering fires the middle</b><span>When the top card leaves a stack (shift, delete, return), the card underneath fires its middle command if it's face-up.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg></span><span><b>Top stays on</b><span>A face-up card's top command keeps working even when covered. Bottom only works while uncovered.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-compile"/></svg></span><span><b>Compile is a must</b><span>At the start of your turn, a line at 10+ and higher than your opponent's must compile. That's your whole action.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-control"/></svg></span><span><b>Control pays off</b><span>Hold Control when you compile or refresh to rearrange protocols. Then you lose it.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg></span><span><b>Watch the BOT's compiled lines</b><span>In solo, if the BOT compiles a protocol it already compiled, it wins at once.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-diff"/></svg></span><span><b>BOT choices are yours</b><span>If a BOT effect needs a choice, pick the one best for you.</span></span></div></div></div><div style="margin-top:14px"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div class="panel"><h2>Player picks</h2><div style="margin-top:6px"><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span><span><b>Synergy</b><span>Fits your picks</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><span><b>Counter</b><span>Beats the bot's picks</span></span></div><div class="irow" style="--c:var(--ok)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span><span><b>Never tried</b><span>At least one new protocol</span></span></div></div></div><div class="panel"><h2>Extras</h2><div style="margin-top:6px"><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span><span><b>Campaign stars</b><span>Each of the 12 levels gives up to 3 stars: clear it, clear it without changing the BOT, and win with 3 different trios. See the map in Record.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span><span><b>Achievements</b><span>16 badges that unlock by themselves as you play, like your first win or trying all 45 protocols. See them in Record.</span></span></div><div class="irow" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-pick"/></svg></span><span><b>Favourites</b><span>Rate a trio after a match and save the ones you love. To remove one, tap ✕ next to it in Record › Favourite trios.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg></span><span><b>Delete a match</b><span>Tap ✕ on a match in Record › Match history, then confirm. Stats update to match.</span></span></div><div class="irow htwarn" style="--c:var(--bot)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></span><span><b>Reset all records</b><span>Record › Match history › <b class="il">Clear history</b>, then <b class="il">Delete</b>. This erases every match, so your stats, win rates, campaign stars and achievements start again from zero. Favourites are kept.</span><span class="cau">⚠ This can't be undone. Use Record › Backup › Download first if you might want it back.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-snd"/></svg></span><span><b>Sound and vibration</b><span>Toggle with the speaker at the top.</span></span></div><div class="irow"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><span><b>Works offline</b><span>Add the Netlify site to your home screen.</span></span></div></div></div></div></div></div>
+</section>
+<footer class="appfoot"><span class="vtag" id="appVer"></span><span>Fan-made companion for Compile · not affiliated with the publisher</span></footer>
+</main>
+
+<script>
+{
+const P=[
+ ["Darkness","M1",["draw","shift","manipulate"]],["Death","M1",["delete","draw"]],["Fire","M1",["selfdiscard"]],["Gravity","M1",["shift","flip","draw"]],
+ ["Life","M1",["flip","topdeck","draw"]],["Light","M1",["draw","flip","shift"]],["Metal","M1",["prevent","draw","flip"]],["Plague","M1",["forcediscard","flip"]],
+ ["Psychic","M1",["draw","manipulate","shift"]],["Speed","M1",["draw","play","shift"]],["Spirit","M1",["flip","shift","draw"]],["Water","M1",["return","draw","flip"]],
+ ["Chaos","M2",["draw","rearrange","covered"]],["Clarity","M2",["draw","reveal"]],["Corruption","M2",["flip","discard"]],["Courage","M2",["draw","compare"]],
+ ["Fear","M2",["shift","discard"]],["Ice","M2",["shift","prevent"]],["Luck","M2",["random","delete","play"]],["Mirror","M2",["shift","repeat"]],
+ ["Peace","M2",["mutualdiscard","draw"]],["Smoke","M2",["facedown","shift"]],["Time","M2",["discard","trash"]],["War","M2",["react","discard"]],
+ ["Ambush","M3",["flip","draw","facedown"]],["Envy","M3",["catchup","flip"]],["Fulcrum","M3",["draw","swap","handsize"]],["Gluttony","M3",["draw","clearcache","delete"]],
+ ["Greed","M3",["discard","repeat"]],["Lust","M3",["forceplay","control"]],["Momentum","M3",["aftercompile","draw"]],["Nova","M3",["stacksize","shift","rearrange"]],
+ ["Overwhelm","M3",["facedown","winmore"]],["Pride","M3",["ahead","shift","draw"]],["Sloth","M3",["discard","flip"]],["Wrath","M3",["delete","facedown"]],
+ ["Love","A1",["give","draw"]],["Hate","A1",["delete"]],["Apathy","A1",["facedown","flip"]],
+ ["Assimilation","A2",["exchange","play"]],["Diversity","A2",["play","compare","compile"]],["Unity","A2",["cover","flip","compile"]],["Flexible","A3",["choice","shift","draw"]],["Inert","A3",["negate","symmetrical"]],["Rigid","A3",["facedown","prevent"]]
+].map(([name,set,tags])=>({name,set,tags}));
+const PC={Darkness:"#8B5CF6",Death:"#D9D4C7",Fire:"#FF6A2B",Gravity:"#6366F1",Life:"#34D399",Light:"#FDE68A",Metal:"#C0C8D2",Plague:"#A3E635",Psychic:"#E879F9",Speed:"#FACC15",Spirit:"#A5F3FC",Water:"#3B82F6",
+ Chaos:"#F472B6",Clarity:"#67E8F9",Corruption:"#A855F7",Courage:"#F59E0B",Fear:"#B91C1C",Ice:"#7DD3FC",Luck:"#10B981",Mirror:"#94A3B8",Peace:"#E0F2FE",Smoke:"#9CA3AF",Time:"#CD7F32",War:"#DC2626",
+ Ambush:"#15803D",Envy:"#84CC16",Fulcrum:"#14B8A6",Gluttony:"#EA580C",Greed:"#EAB308",Lust:"#EC4899",Momentum:"#22D3EE",Nova:"#C4B5FD",Overwhelm:"#0D9488",Pride:"#7C3AED",Sloth:"#5EEAD4",Wrath:"#EF4444",
+ Love:"#FB7185",Hate:"#B91C1C",Apathy:"#9CA3AF",Assimilation:"#64748B",Diversity:"#F0ABFC",Unity:"#FCD34D",Flexible:"#A3E635",Inert:"#64748B",Rigid:"#60A5FA"};
+const GLY={draw:"draw",shift:"shift",flip:"flip",delete:"delete",selfdiscard:"discard",discard:"discard",forcediscard:"discard",mutualdiscard:"discard",prevent:"prevent",facedown:"facedown",play:"play",return:"return",reveal:"reveal",manipulate:"control",rearrange:"shift",repeat:"refresh",random:"spark",trash:"trash",react:"target",give:"link",compare:"value",topdeck:"draw",covered:"covered",choice:"pick",negate:"prevent",symmetrical:"line",stacksize:"stack",swap:"shift",handsize:"cache",winmore:"trophy",aftercompile:"compile",ahead:"trophy",catchup:"refresh",clearcache:"cache",forceplay:"play",control:"control",compile:"compile",cover:"covered",exchange:"link"};
+const glyph=p=>GLY[p.tags[0]]||"spark";
+const SETS={M1:"Main 1",M2:"Main 2",M3:"Main 3",A1:"Aux 1",A2:"Aux 2",A3:"Aux 3"};
+const LBL={selfdiscard:"discard for effect",forcediscard:"forced discard",mutualdiscard:"mutual discard",facedown:"face-down",topdeck:"top deck play",give:"give & take",negate:"negate face-up",stacksize:"stack size",handsize:"cards in hand",winmore:"win more",aftercompile:"after compile",ahead:"stay ahead",catchup:"catch up",clearcache:"clear cache",forceplay:"forced play",compile:"compile",cover:"cover",exchange:"exchange",facedown:"face-down"};
+const SYN=[["facedown","flip",2,"face-down cards to flip up"],["facedown","facedown",1,"face-down army"],["draw","selfdiscard",2,"draw pays discard costs"],["draw","discard",1,"draw refills after discards"],
+ ["trash","selfdiscard",2,"recycles from the trash"],["trash","discard",1.5,"recycles from the trash"],["delete","repeat",2,"repeats deletes"],["random","repeat",1.5,"repeats lucky effects"],
+ ["forcediscard","mutualdiscard",2,"double hand attack"],["forcediscard","react",1.5,"reacts to discards"],["mutualdiscard","react",1.5,"reacts to discards"],["prevent","prevent",1.5,"stacked lockdown"],
+ ["prevent","shift",1,"locks lines while shifting"],["shift","shift",.7,"line flexibility"],["draw","play",1.5,"extra plays need cards"],["manipulate","reveal",1.5,"see, then manipulate"],
+ ["give","reveal",1.5,"see their hand before trading"],["give","manipulate",1,"hand control"],["flip","flip",.5,"flip engine"],["negate","facedown",2,"face-down cards dodge negation"],["facedown","prevent",1.2,"protects face-down plays"],["choice","shift",.8,"flexible line control"],["choice","draw",.6,"more options"],
+ ["stacksize","facedown",1.5,"cheap plays build tall stacks"],["stacksize","play",1.2,"extra plays build stacks"],["winmore","ahead",1.5,"snowball"],["winmore","aftercompile",1.5,"snowball after compiling"],
+ ["ahead","aftercompile",1.2,"keeps the lead rolling"],["ahead","play",1,"early lead"],["handsize","draw",1.5,"big hand pays off"],["clearcache","draw",1.5,"overdraw without penalty"],["handsize","clearcache",1.2,"hand engine"],
+ ["swap","manipulate",1,"swap and manipulate"],["swap","give",1,"card trading"],["forceplay","prevent",1,"force then lock"],["control","rearrange",1.2,"control rearranges"],["control","shift",.8,"line control"],
+ ["discard","repeat",1.2,"repeat discard effects"],["forcediscard","repeat",1.5,"repeat hand attack"],["catchup","delete",1,"comeback with removal"],["catchup","facedown",.8,"cheap catch-up plays"],["compile","aftercompile",1.5,"rewards each compile"],["compile","play",1,"fast compiles"],["compile","winmore",1.2,"compile snowball"],["compile","ahead",1,"compile while ahead"],["cover","stacksize",1.2,"covering builds stacks"],["cover","play",.8,"more covering plays"],["exchange","give",1.2,"card trading"],["exchange","swap",1.2,"card trading"]];
+const CTR=[["prevent","shift",1.5,"Prevent stops shifts"],["prevent","flip",1.2,"Prevent stops flips"],["prevent","play",1.2,"Prevent slows extra plays"],["delete","facedown",2,"Delete clears face-down stacks"],
+ ["delete","play",1,"Delete punishes fast builds"],["forcediscard","selfdiscard",2,"hand attack starves discard costs"],["mutualdiscard","selfdiscard",1.2,"discards starve their costs"],
+ ["flip","facedown",1.5,"Flip exposes face-down cards"],["draw","forcediscard",1.5,"draw refills after hand attack"],["draw","mutualdiscard",1,"draw refills after discards"],
+ ["shift","prevent",1,"Shift dodges lockdown"],["shift","delete",.8,"Shift saves cards from deletes"],["reveal","facedown",1,"Reveal sees hidden plays"],["reveal","give",.8,"Reveal spoils trades"],
+ ["return","delete",1,"Return saves cards from deletes"],["rearrange","shift",.8,"Rearrange undoes line plans"],["react","forcediscard",.8,"punishes discards"],["negate","flip",1.3,"Negate shuts down flip value"],["negate","play",1,"Negate blanks their face-up plays"],["negate","selfdiscard",1,"Negate blanks discard effects"],["choice","prevent",.6,"options around lockdown"],
+ ["catchup","ahead",1.5,"Catch Up punishes their lead"],["catchup","winmore",1.5,"Catch Up punishes snowballing"],["delete","stacksize",1.5,"Delete breaks tall stacks"],
+ ["forcediscard","handsize",1.5,"hand attack hits hand builds"],["forcediscard","clearcache",1,"hand attack hits overdraw"],["forceplay","handsize",1,"forced plays break hand plans"],
+ ["forceplay","selfdiscard",.8,"forced plays waste their cards"],["prevent","aftercompile",.8,"Prevent slows their compiles"],["negate","winmore",.8,"Negate blanks face-up snowball"],["prevent","compile",1,"Prevent slows their compiles"],["catchup","compile",1,"Catch Up punishes fast compiles"],["delete","cover",1,"Delete undoes their covering"],["exchange","ahead",.8,"Exchange evens out their lead"]];
+const COMBOS=[["Speed","Spirit","Darkness"],["Smoke","Light","Spirit"],["Fire","Speed","Death"],["Plague","Peace","War"],["Metal","Ice","Gravity"],["Time","Fire","Clarity"],
+ ["Luck","Mirror","Death"],["Chaos","Psychic","Gravity"],["Apathy","Smoke","Corruption"],["Hate","Death","Speed"],["Love","Psychic","Clarity"],["Rigid","Smoke","Apathy"],["Inert","Rigid","Smoke"],["Flexible","Speed","Spirit"],["Nova","Overwhelm","Smoke"],["Pride","Momentum","Speed"],["Gluttony","Fulcrum","Clarity"],["Envy","Wrath","Ambush"],["Lust","Greed","Plague"],["Unity","Momentum","Pride"],["Diversity","Speed","Momentum"],["Assimilation","Fulcrum","Love"]];
+const BASE={Speed:1,Spirit:1,Darkness:1,Smoke:1,Light:1,Fire:1,Death:1,Plague:.5,Peace:.5,War:.5,Metal:.5,Ice:.5,Gravity:.5,Time:.5,Clarity:.5,Apathy:.5,Hate:.5,Corruption:.5};
+const SCN={regular:[[1,"Define Parameters",["Envy","Gluttony","Greed"],["up"],"none"],[2,"Data Transfer",["Momentum","Overwhelm","Pride"],["up"],"draw"],[3,"Merge Sort",["Ambush","Fulcrum","Overwhelm"],["low","up"],"steal"],
+ [4,"Authentication",["Ambush","Fulcrum","Overwhelm"],["up","up"],"draw"],[5,"Distributed Denial of Service",["Ambush","Fulcrum","Overwhelm"],["high","low","low"],"draw"],[6,"2-Factor Authentication",["Momentum","Overwhelm","Pride"],["up","up"],"draw"]],
+ advanced:[[1,"Handshake",["Fulcrum","Momentum","Overwhelm"],["up"],"none"],[2,"Encryption",["Fulcrum","Momentum","Overwhelm"],["low","up"],"draw"],[3,"Vulnerability Exploit",["Gluttony","Lust","Pride"],["up","up"],"steal"],
+ [4,"Benchmark",["Ambush","Fulcrum","Momentum"],["up","up"],"draw"],[5,"Bottleneck",["Ambush","Momentum","Overwhelm"],["low","up","up"],"rearrange"],[6,"Root Access",["Ambush","Momentum","Overwhelm"],["up","up","up"],"draw"]]};
+const PLAY={up:["faceup","Face up","In its matching line"],low:["facedown","Face down · lowest","In the BOT's lowest line"],high:["facedown","Face down · highest","In the BOT's highest line"]};
+const CTRL={none:["prevent","No effect","Nothing happens"],draw:["draw","Draw","BOT adds its top deck card to its queue"],steal:["discard","Steal","BOT adds your top deck card to its queue"],rearrange:["control","Rearrange","You rearrange your or the BOT's protocols"]};
+const SMODE={regular:["Regular","BOT cards have no commands, only values"],advanced:["Advanced","BOT cards use their commands"]};
+const DIFF={easy:{s:1,c:.3,d:0,n:2.5,l:"Easy"},normal:{s:1,c:1,d:.6,n:1.2,l:"Normal"},hard:{s:1,c:1.3,d:1.1,n:.3,l:"Hard"}};
+const APP_VER="1.0.15",APP_DATE="25 Nov 2026";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byName=n=>P.find(p=>p.name===n);
+const tagTxt=p=>p.tags.length?p.tags.map(t=>LBL[t]||t).join(", "):"abilities unknown";
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg={sets:["M1","M2","M3","A1","A2","A3"],first:"you",diff:"normal",mode:"draft",smode:"regular",lvl:"1",custom:{p:["Ambush","Fulcrum","Momentum"],plays:["up","up"],ctrl:"draw"},...store.get("cdb-cfg",{})};
+let H=store.get("cdb-hist",[]).map((h,i)=>({id:h.id||Date.now()+i,result:null,...h}));
+let S=null,undo=[],filt={q:"",set:"all"},timer=null;
+const saveH=()=>store.set("cdb-hist",H.slice(-100));
+
+function pairSyn(a,b){let v=0,w="";for(const[x,y,k,r]of SYN)if((a.tags.includes(x)&&b.tags.includes(y))||(a.tags.includes(y)&&b.tags.includes(x))){v+=k;w=w||r}
+ if(COMBOS.some(c=>c.includes(a.name)&&c.includes(b.name))){v+=1.5;w=w||"known combo"}return[v,w]}
+function syn(c,ps){let v=0,b=[0,""];for(const n of ps){const[k,r]=pairSyn(c,byName(n));v+=k;if(k>b[0])b=[k,`Fits ${n}: ${r}`]}return[v,b[1]]}
+function ctr(c,op){let v=0,b=[0,""];for(const n of op){const o=byName(n);for(const[x,y,k,r]of CTR)if(c.tags.includes(x)&&o.tags.includes(y)){v+=k;if(k>b[0])b=[k,`Counters ${n}: ${r}`]}}return[v,b[1]]}
+function score(c,mine,opp,W,noise){const[s,sr]=syn(c,mine),[k,kr]=ctr(c,opp),[d,dr]=syn(c,opp);
+ const parts=[[W.s*s,sr,"link"],[W.c*k,kr,"target"],[W.d*d,d>0?`Blocks a partner for ${dr.split(":")[0].replace("Fits ","")}`:"","deny"]].sort((a,b)=>b[0]-a[0]);
+ const total=(BASE[c.name]||0)+W.s*s+W.c*k+W.d*d+(noise?Math.random()*W.n:0);
+ return{c,total,kind:parts[0][0]>0?parts[0][2]:"spark",why:parts[0][0]>0?parts[0][1]:c.tags.length?"Strong on its own":"Wildcard"}}
+const inSets=()=>P.filter(p=>cfg.sets.includes(p.set));
+const avail=()=>inSets().filter(p=>!S.you.includes(p.name)&&!S.bot.includes(p.name));
+const order=f=>{const[a,b]=f==="you"?["you","bot"]:["bot","you"];return[a,b,b,a,a,b]};
+const myTurn=()=>S&&S.i<S.seq.length&&S.seq[S.i]==="you";
+
+function seg(el,name,type,items,on){el.innerHTML=items.map(([v,l])=>`<label><input type="${type}" name="${name}" value="${v}"${on(v)?" checked":""}><span>${esc(l)}</span></label>`).join("")}
+function scWarn(){const el=$("scWarn");if(!el)return;const on=[...document.querySelectorAll("input[name=sets]:checked")].map(i=>i.value);
+ document.querySelectorAll(".sh-p").forEach(c=>c.classList.toggle("rnd",c.dataset.sets.split(" ").some(x=>!on.includes(x))));
+ if(cfg.lvl==="c"||!SCN[cfg.smode]){el.hidden=true;return}const r=SCN[cfg.smode][+cfg.lvl-1];if(!r){el.hidden=true;return}
+ const miss=[...new Set(r[2].map(n=>byName(n).set).filter(x=>!on.includes(x)))].map(x=>SETS[x]);el.hidden=!miss.length;
+ el.innerHTML=miss.length?`<svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg><span>This scenario's BOT uses ${esc(miss.join(", "))}, which is off. The BOT will get a random combo. Change it with <b>BOT combo</b>.</span>`:""}
+function renderSetup(){
+ seg($("sets"),"sets","checkbox",Object.entries(SETS),v=>cfg.sets.includes(v));
+ cfg.mode="solo";heroStats();typeLine();renderFx();
+ seg($("smode"),"smode","radio",Object.entries(SMODE).map(([k,v])=>[k,v[0]]),v=>cfg.smode===v);renderSolo()
+ const st=stats();$("miniStats").innerHTML=st.played?`<div class="kpis"><div class="panel kpi" style="background:var(--s2)"><span>Your win rate</span><b>${st.rate}%</b></div><div class="panel kpi" style="background:var(--s2)"><span>Record</span><b>${st.w}–${st.l}</b></div></div><p class="hint"><a href="#record" style="color:var(--you)">See full record</a></p>`:`<p class="hint">Log the winning combo after each match.</p>`}
+
+function renderSolo(){setTimeout(scWarn,0);$("smodeHint").textContent=SMODE[cfg.smode][1];
+ const cl=cleared(),CT={none:"No effect",draw:"Draw",steal:"Steal",rearrange:"Rearrange"},PL={up:"Face up",low:"Face down in lowest",high:"Face down in highest"};
+ $("lvls").innerHTML=`<div class="sheet"><div class="sh-t"><b>${SMODE[cfg.smode][0]} Mode Scenarios</b> · ${esc(SMODE[cfg.smode][1])}</div>
+ <div class="sh-g sh-h" aria-hidden="true">${[["A","LVL"],["B","NAME"],["C","PROTOCOLS"],["D","CARDS PLAYED"],["E","CONTROL"]].map(([a,b])=>`<span><i>${a}</i>${b}</span>`).join("")}</div>`+
+ SCN[cfg.smode].map(([l,nm,p,pl,c],k)=>`<label><input type="radio" name="lvl" value="${l}"${String(cfg.lvl)===String(l)?" checked":""} aria-label="Level ${l} ${esc(nm)}"><span class="sh-g sh-r ${k%2?"gry":"red"}"><span>${l}${cl.has(cfg.smode+l)?'<span class="ok"><svg class="ic" aria-label="Cleared"><use href="#i-trophy"/></svg></span>':""}</span><span>${esc(nm).replace("Authentication","Authenti\u00ADcation")}</span><span class="sh-p" data-sets="${[...new Set(p.map(n=>byName(n).set))].join(" ")}"><span class="pn">${p.map(esc).join(", ")}</span></span><span>${pl.map((x,j)=>`<span>${j+1}: ${PL[x]}</span>`).join("")}</span><span>${CT[c]}</span></span></label>`).join("")+
+ `<label><input type="radio" name="lvl" value="c"${cfg.lvl==="c"?" checked":""} aria-label="Custom scenario"><span class="sh-g sh-r cus"><span><svg class="ic" aria-hidden="true" style="color:#FFD76A"><use href="#i-spark"/></svg></span><span>Custom</span><span style="grid-column:span 3;color:#c9c9cf">Choose the BOT's protocols, cards played and Control</span></span></label></div>`;
+ $("customBox").hidden=cfg.lvl!=="c";const C=cfg.custom;
+ $("cprot").innerHTML=P.map(p=>`<button class="chip" data-cp="${esc(p.name)}" aria-pressed="${C.p.includes(p.name)}">${esc(p.name)}</button>`).join("");
+ $("cplays").innerHTML=[0,1,2].map(k=>`<select data-cpl="${k}" aria-label="Card ${k+1}">${(k?[["","None"]]:[]).concat(Object.entries(PLAY).map(([v,x])=>[v,x[1]])).map(([v,l])=>`<option value="${v}"${(C.plays[k]||"")===v?" selected":""}>${k+1}: ${esc(l)}</option>`).join("")}</select>`).join("");
+ seg($("cctl"),"cctl","radio",Object.entries(CTRL).map(([k,v])=>[k,v[1]]),v=>C.ctrl===v)}
+function cleared(){return new Set(H.filter(h=>h.mode==="solo"&&h.result==="you"&&h.lvl).map(h=>h.smode+h.lvl))}
+let CB=(()=>{try{return JSON.parse(document.getElementById("combosData").textContent)}catch(e){return{styles:{},combos:[]}}})();
+try{fetch("combos.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.combos)&&d.combos.length){CB=d;if(S)renderDraft()}}).catch(()=>{})}catch(e){}
+const STY=k=>CB.styles[k]||{label:k,color:"#3CE6D6",icon:"spark"};
+function validCombos(){return CB.combos.filter(c=>Array.isArray(c.protocols)&&c.protocols.length===3&&c.protocols.every(n=>byName(n)&&cfg.sets.includes(byName(n).set)&&!S.bot.includes(n)))}
+function rollCombo(){const v=validCombos().filter(c=>c.id!==S.combo);S.combo=v.length?v[Math.floor(Math.random()*v.length)].id:null}
+const comboById=id=>CB.combos.find(c=>c.id===id);
+function triedSet(){return new Set(H.flatMap(h=>h.you||[]))}
+const isNew=n=>{const u=triedSet();return u.size>0&&!u.has(n)};
+const NW='<span class="nw" title="You have never picked this protocol">NEW</span>';
+function nwLine(c){const k=c.protocols.filter(isNew).length;return k?'<p class="nwline">● '+k+' protocol'+(k>1?'s':'')+' you have never tried</p>':''}
+const ptrHTML=ps=>`<div class="ptr">${ps.map(n=>`<span style="--pc:${PC[n]||"#64748B"}">${esc(n)}${isNew(n)?' <i class="nwd" title="Never tried">●</i>':""}</span>`).join("")}</div>`;
+
+function renderCombo(){const el=$("comboP");if(!S||S.mode!=="solo"||!canSwap()){el.hidden=true;return}
+ let c=comboById(S.combo);if(!S.applied&&(!c||!validCombos().some(x=>x.id===c.id))){rollCombo();c=comboById(S.combo)}
+ el.hidden=false;if(!c){el.innerHTML='<p class="hint">No combo fits the BOT\'s protocols and your sets. Pick from the list below.</p>'+favRowHTML();return}
+ const s=STY(c.style),inUse=S.applied===c.id;el.style.setProperty("--sc",s.color);
+ el.innerHTML=`<div class="top"><span class="k">${inUse?"YOUR COMBO":"SUGGESTED COMBO"}</span><span class="sty"><svg class="ic" aria-hidden="true"><use href="#i-${esc(s.icon)}"/></svg>${esc(s.label)}</span></div>
+ <h3 class="cn">${esc(c.name)}</h3>${recHTML(c.protocols)}${nwLine(c)}<p class="cd">${esc(c.description)}</p>${ptrHTML(c.protocols)}
+ <div class="acts">${inUse?"":`<button class="pri" id="cUse">Use this combo</button>`}<button id="cShuf" style="border-color:var(--gold);color:var(--gold)"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> ${inUse?"Suggest another":"Another"}</button><button class="ghost" id="cAll">All combos</button></div>
+ ${inUse?'<p class="used">✓ Loaded. Tap any of your protocol cards to change one.</p>':""}${favRowHTML()}`}
+let cmStyle="all";
+let cmTarget="you";
+function combosFor(w){const ex=w==="bot"?S.you:S.bot;return CB.combos.filter(c=>Array.isArray(c.protocols)&&c.protocols.length===3&&c.protocols.every(n=>byName(n)&&cfg.sets.includes(byName(n).set)&&!ex.includes(n)))}
+const sameTrio=(a,b)=>[...a].sort().join("+")===[...b].sort().join("+");
+function applyBotCombo(c,label){if(!c||!canSwap())return;if(c.protocols.some(n=>S.you.includes(n)))return;undo.push(JSON.stringify(S));sfx("load");
+ S.bot=[...c.protocols];S.modified=!sameTrio(S.bot,S.sc.p);S.botCombo=S.modified?(label||c.name):null;S.last="bot";log("sys",S.modified?`BOT combo: ${esc(label||c.name)}<br>${S.bot.map(esc).join(" · ")}`:"BOT back to scenario protocols");
+ const el=document.createElement("div");el.className="pop bot";el.setAttribute("role","status");el.innerHTML=`<div class="cx"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg><small>BOT · ${S.modified?"COMBO LOADED":"SCENARIO RESTORED"}</small><b>${esc(S.modified?(label||c.name):S.sc.name)}</b><span class="tags">${S.bot.map(n=>`<em>${esc(n)}</em>`).join("")}</span></div>`;document.body.append(el);setTimeout(()=>el.remove(),1200);
+ if(S.saved){const h=H.find(x=>x.id===S.saved);if(h){h.bot=[...S.bot];h.modified=S.modified;h.botCombo=S.botCombo||null;saveH()}}
+ renderDraft();if(S.i>=S.seq.length)finishSolo()}
+
+function openCombos(w){cmTarget=w||"you";cmStyle="all";renderCombos();$("cmodal").hidden=false}
+function renderCombos(){const bot=cmTarget==="bot",v=combosFor(cmTarget),ks=[...new Set(v.map(c=>c.style))];
+ $("cmT").textContent=bot?"Choose a BOT combo":"All combos";$("cmHint").textContent=bot?"Combos with a protocol in your trio are hidden.":"Combos with a protocol the BOT already has are hidden.";$("cmActs").innerHTML=bot?`<button id="cmRand" style="border-color:var(--gold);color:var(--gold)"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> Random BOT combo</button>${S.modified&&S.sc.p.every(n=>cfg.sets.includes(byName(n).set))?`<button class="ghost" id="cmReset">Back to scenario (${S.sc.p.map(esc).join(", ")})</button>`:""}`:"";
+ const vf=bot?[]:FAV.filter(f=>f.protocols.every(n=>byName(n)&&cfg.sets.includes(byName(n).set)));$("cmStyles").innerHTML=(vf.length?`<button class="chip" data-cms="fav" aria-pressed="${cmStyle==="fav"}" style="--sc:#FF5C74"><span class="dot"></span>♥ Favourites <span style="opacity:.6;margin-left:4px">${vf.length}</span></button>`:"")+[["all","All",null],...ks.map(k=>[k,STY(k).label,STY(k).color])].map(([k,l,c])=>`<button class="chip" data-cms="${esc(k)}" aria-pressed="${cmStyle===k}"${c?` style="--sc:${c}"`:""}>${c?'<span class="dot"></span>':""}${esc(l)} <span style="opacity:.6;margin-left:4px">${k==="all"?v.length:v.filter(x=>x.style===k).length}</span></button>`).join("");
+ if(cmStyle==="fav"){$("cmList").innerHTML=FAV.filter(f=>f.protocols.every(n=>byName(n)&&cfg.sets.includes(byName(n).set))).map(f=>({f,bl:f.protocols.filter(n=>S.bot.includes(n))})).sort((a,b)=>(a.bl.length>0)-(b.bl.length>0)).map(({f,bl})=>`<button class="cc${bl.length?" blk":""}"${bl.length?" disabled":` data-fav="${esc(f.key)}"`} style="--sc:#FF5C74">${bl.length?`<span class="blko" aria-hidden="true"><svg class="ic"><use href="#i-prevent"/></svg>Not available<small>${bl.map(esc).join(", ")} in BOT</small></span>`:""}<span class="sty">♥ Favourite</span><b>${esc(f.name)}</b>${recHTML(f.protocols,1)}${ptrHTML(f.protocols)}<small>${f.rating?`<span class="st2">${starTxt(f.rating)}</span> · `:""}Played ${f.plays||1}×</small></button>`).join("");return}
+ const other=bot?S.you:S.bot,owner=bot?"your trio":"BOT",all=CB.combos.filter(c=>Array.isArray(c.protocols)&&c.protocols.length===3&&c.protocols.every(n=>byName(n)&&cfg.sets.includes(byName(n).set)));
+ const L=all.filter(c=>cmStyle==="all"||c.style===cmStyle).map(c=>({c,bl:c.protocols.filter(n=>other.includes(n))})).sort((a,b)=>(a.bl.length>0)-(b.bl.length>0));
+ $("cmList").innerHTML=L.length?L.map(({c,bl})=>{const s=STY(c.style);return`<button class="cc${bot?" botc":""}${bl.length?" blk":""}"${bl.length?` disabled aria-disabled="true" aria-label="${esc(c.name)}, not available: ${esc(bl.join(", "))} in ${owner}"`:` data-cpick="${esc(c.id)}"`} style="--sc:${bot?"#FF5C74":s.color}">${bl.length?`<span class="blko" aria-hidden="true"><svg class="ic"><use href="#i-prevent"/></svg>Not available<small>${bl.map(esc).join(", ")} in ${owner}</small></span>`:""}<span class="sty"><svg class="ic" aria-hidden="true"><use href="#i-${esc(s.icon)}"/></svg>${esc(s.label)}</span><b>${esc(c.name)}</b>${recHTML(c.protocols,1,bot?"bot":"you")}${ptrHTML(c.protocols)}<small>${esc(c.description)}</small></button>`}).join(""):'<p class="empty">No combos fit right now.</p>'}
+let FAV=store.get("cdb-favs",[]);
+const favKey=ps=>[...ps].sort().join("+");
+const saveFav=()=>store.set("cdb-favs",FAV);
+const isFav=ps=>FAV.some(f=>f.key===favKey(ps));
+function validFavs(){return FAV.filter(f=>f.protocols.every(n=>byName(n)&&cfg.sets.includes(byName(n).set)&&!S.bot.includes(n))).sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.at||0)-(a.at||0))}
+const starTxt=n=>n?"★".repeat(n)+"☆".repeat(5-n):"";
+function trioRec(ps,side){side=side||"you";const k=[...ps].sort().join("+");let w=0,l=0;for(const h of H){const tr=h[side];if(!h.result||!tr||tr.length!==3)continue;if([...tr].sort().join("+")!==k)continue;h.result===side?w++:l++}return{w,l}}
+function recHTML(ps,small,side){const r=trioRec(ps,side),n=r.w+r.l,pre=side==="bot"?"BOT ":"";if(!n)return`<p class="rec0${small?" sm":""}">${side==="bot"?"BOT hasn't used it yet":"Not played yet"}</p>`;
+ const pc=Math.round(100*r.w/n);return`<p class="rec1${small?" sm":""}"><span class="rw">${r.w}W</span><span class="rl">${r.l}L</span><span class="rbar" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="rp">${pre}${pc}% win</span></p>`}
+function recTxt(ps){const r=trioRec(ps);return r.w+r.l?` · ${r.w}W ${r.l}L`:""}
+
+function favRowHTML(){const v=validFavs();if(!v.length)return"";const f=v[0];
+ return`<div class="favrow"><button class="fvq" data-fav="${esc(f.key)}" aria-label="Load favourite ${esc(f.name)}"><span class="h" aria-hidden="true">♥</span><span><b>${esc(f.name)}</b><small>${f.protocols.map(esc).join(" · ")}${recTxt(f.protocols)}${f.rating?" · "+starTxt(f.rating):""}</small></span></button>${v.length>1?`<button class="ghost fva" data-allfav>All ${v.length} ♥</button>`:""}</div>`}
+function applyTrio(ps,label,icon,src){if(!canSwap())return;sfx("load");undo.push(JSON.stringify(S));
+ S.you=[...ps];S.i=S.seq.length;S.last="you";S.applied=src&&src.combo?src.combo:null;if(src&&src.combo)S.combo=src.combo;log("you",`<b>${esc(label)}</b><br>${ps.map(esc).join(" · ")}`);
+ const el=document.createElement("div");el.className="pop you";el.setAttribute("role","status");el.innerHTML=`<div class="cx"><svg class="ic" aria-hidden="true"><use href="#i-${esc(icon)}"/></svg><small>PLAYER · TRIO LOADED</small><b>${esc(label)}</b><span class="tags">${ps.map(n=>`<em>${esc(n)}</em>`).join("")}</span></div>`;document.body.append(el);setTimeout(()=>el.remove(),1200);
+ if(S.saved){const h=H.find(x=>x.id===S.saved);if(h){h.you=[...S.you];h.combo=S.applied&&comboById(S.applied)?comboById(S.applied).name:null;saveH()}}
+ step();if(S.saved)finishSolo()}
+function useFav(key){const f=FAV.find(x=>x.key===key);if(!f||!validFavs().some(x=>x.key===key))return;applyTrio(f.protocols,"♥ "+f.name,"spark",{combo:f.combo&&comboById(f.combo)?f.combo:null})}
+let rateId=null,rateN=0,rateFav=false;
+function openRate(id){const h=H.find(x=>x.id===id);if(!h)return;rateId=id;rateN=h.rating||0;rateFav=isFav(h.you);
+ $("rTrio").innerHTML=ptrHTML(h.you);$("rRes").textContent=h.result==="you"?"You won":"The BOT won";$("rRes").style.color=h.result==="you"?"var(--ok)":"var(--bot)";
+ $("rName").value=(FAV.find(f=>f.key===favKey(h.you))||{}).name||h.combo||"";renderRate();$("rmodal").hidden=false}
+function renderRate(){document.querySelectorAll("[data-star]").forEach(b=>{const n=+b.dataset.star;b.classList.toggle("on",n<=rateN);b.setAttribute("aria-pressed",n<=rateN)});
+ $("rFav").setAttribute("aria-pressed",rateFav);$("rFav").querySelector(".rfl").textContent=rateFav?"Added to favourites":"Add to favourites";$("rNameRow").hidden=!rateFav}
+function saveRate(){const h=H.find(x=>x.id===rateId);if(h){h.rating=rateN||null;saveH();
+ const k=favKey(h.you),ex=FAV.find(f=>f.key===k);
+ if(rateFav){const name=($("rName").value||"").trim().slice(0,40)||h.combo||h.you.join(" + ");
+  if(ex){ex.name=name;ex.rating=rateN||ex.rating||0;ex.plays=(ex.plays||0)+(ex.lastId===h.id?0:1);ex.lastId=h.id;ex.at=Date.now()}
+  else FAV.push({key:k,name,protocols:[...h.you],combo:(CB.combos.find(c=>c.name===h.combo)||{}).id||null,rating:rateN||0,plays:1,lastId:h.id,at:Date.now()});}
+ else if(ex)FAV=FAV.filter(f=>f.key!==k);saveFav()}
+ $("rmodal").hidden=true;rateId=null;if(S)renderDraft();checkAch()}
+
+/* ---- sound + haptics ---- */
+let FX=store.get("cdb-fx",true),AC=null;
+function sfx(k){if(!FX)return;
+ try{const v={pick:[25],load:[18,40,18],win:[40,60,90],lose:[140],tick:[6],star:[10],ach:[30,40,30,40,70]}[k];if(v&&navigator.vibrate)navigator.vibrate(v)}catch(e){}
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  const N={pick:[[660,.06],[990,.09]],load:[[523,.06],[659,.06],[784,.06],[1047,.14]],win:[[523,.09],[659,.09],[784,.09],[1047,.32]],lose:[[330,.16],[262,.16],[196,.34]],tick:[[1400,.018]],star:[[880,.05],[1320,.06]],ach:[[784,.07],[988,.07],[1175,.07],[1568,.3]]}[k];if(!N)return;
+  let t=AC.currentTime+.01;for(const[f,d]of N){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="lose"?"sawtooth":"triangle";o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k==="tick"?.03:.07,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03);t+=d*.82}}catch(e){}}
+function renderFx(){const b=$("fxBtn");if(!b)return;b.setAttribute("aria-pressed",FX);b.setAttribute("aria-label",FX?"Sound and vibration on":"Sound and vibration off");b.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-${FX?"snd":"mute"}"/></svg>`}
+/* ---- campaign ---- */
+function lvlInfo(m,l){const W=H.filter(h=>h.mode==="solo"&&h.smode===m&&h.lvl===l&&h.result==="you"&&!h.daily);
+ const clean=W.some(h=>!h.modified),trios=new Set(W.map(h=>[...h.you].sort().join("+"))).size;
+ return{cleared:W.length>0,clean,trios,stars:(W.length?1:0)+(clean?1:0)+(trios>=3?1:0),tried:H.some(h=>h.mode==="solo"&&h.smode===m&&h.lvl===l)}}
+function totalStars(){let s=0;for(const m of Object.keys(SCN))for(let l=1;l<=6;l++)s+=lvlInfo(m,l).stars;return s}
+function campaignHTML(){return`<div class="panel" id="campPanel" style="margin-top:14px"><h2><svg class="ic" aria-hidden="true"><use href="#i-first"/></svg> Campaign map <span class="hint" style="font-size:13px;margin-left:6px">${totalStars()}/36 ★</span></h2>
+ <p class="hint" style="margin-top:2px">Your progress through the 12 official solo scenarios: 6 Regular and 6 Advanced. Each level can earn 3 stars, 36 in total.</p><div class="starleg"><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span><span><b>★ Clear</b><span>Win the level once.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-prevent"/></svg></span><span><b>★ Clean clear</b><span>Win it without changing the BOT's protocols.</span></span></div><div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-pick"/></svg></span><span><b>★ Variety</b><span>Win it with 3 different trios of your own.</span></span></div></div>
+ ${Object.keys(SCN).map(m=>{const inf=[1,2,3,4,5,6].map(l=>lvlInfo(m,l)),nx=inf.findIndex(x=>!x.cleared);
+ return`<h3 style="margin-top:14px">${SMODE[m][0]} · ${inf.filter(x=>x.cleared).length}/6 cleared</h3><div class="cmap">${inf.map((x,k)=>`<button class="cn2${x.cleared?" done":""}${k===nx?" next":""}" data-goto="${m}:${k+1}" aria-label="${SMODE[m][0]} level ${k+1}, ${x.stars} of 3 stars"><span class="ln">${k+1}</span><span class="st3">${[0,1,2].map(j=>`<i class="${j<x.stars?"on":""}">★</i>`).join("")}</span><small>${esc(SCN[m][k][1].replace("Distributed Denial of Service","DDoS").replace("2-Factor Authentication","2FA").replace("Vulnerability Exploit","Exploit"))}</small></button>`).join('<span class="cl" aria-hidden="true"></span>')}</div>`}).join("")}
+ <p class="hint">Tap a level to play it. The glowing one is your next level.</p></div>`}
+/* ---- achievements ---- */
+function streakBest(){let b=0,c=0;for(const h of H){if(!h.result)continue;c=h.result==="you"?c+1:0;b=Math.max(b,c)}return b}
+function achList(){const W=H.filter(h=>h.result==="you"),tried=triedSet().size,cl=k=>[1,2,3,4,5,6].filter(l=>lvlInfo(k,l).cleared).length;
+ const styles=new Set(W.map(h=>(CB.combos.find(c=>c.name===h.combo)||{}).style).filter(Boolean)),dw=new Set(W.filter(h=>h.daily).map(h=>h.daily)).size;
+ const comeback=W.some(w=>w.lvl&&H.some(h=>h.id<w.id&&h.result==="bot"&&h.smode===w.smode&&h.lvl===w.lvl&&!h.daily));
+ const A=[["first","Hello, World","Win your first scenario","trophy",W.length,1],["l6","Final Boss","Clear Level 6 in either mode","robot",W.some(h=>h.lvl===6&&!h.daily)?1:0,1],
+ ["reg","Regular Cleared","Clear all 6 Regular scenarios","diff",cl("regular"),6],["adv","Root Access","Clear all 6 Advanced scenarios","diff",cl("advanced"),6],
+ ["stars","Perfectionist","Earn all 36 campaign stars","spark",totalStars(),36],["clean","No Patches","Clear Level 4+ without swapping the BOT","prevent",W.some(h=>h.lvl>=4&&!h.modified&&!h.daily)?1:0,1],
+ ["t10","Explorer","Try 10 different protocols","sets",tried,10],["t25","Archivist","Try 25 different protocols","sets",tried,25],["t45","Full Database","Try all 45 protocols","sets",tried,45],
+ ["sty","Versatile","Win with combos from 5 styles","link",styles.size,5],["str","Hot Streak","Win 3 matches in a row","target",streakBest(),3],["cb","Never Give Up","Clear a level you lost before","return",comeback?1:0,1],
+ ["cus","Architect","Win a custom scenario","control",W.some(h=>h.mode==="solo"&&!h.lvl&&!h.daily)?1:0,1],["fav","Heart Eyes","Save a favourite trio","pick",FAV.length?1:0,1],
+ ["rate","Critic","Rate 10 matches","value",H.filter(h=>h.rating).length,10],
+ ["vet","Veteran","Log 25 match results","game",H.filter(h=>h.result).length,25]];
+ return A.map(([id,name,desc,icon,cur,max])=>({id,name,desc,icon,cur:Math.min(cur,max),max,done:cur>=max}))}
+function achHTML(){const L=achList(),d=L.filter(a=>a.done).length;return`<div class="panel" id="achPanel" style="margin-top:14px"><h2><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg> Achievements <span class="hint" style="font-size:13px;margin-left:6px">${d}/${L.length}</span></h2>
+ <p class="hint" style="margin-top:2px">Badges that unlock by themselves as you play and log results. Bars show how close you are. Lit badges are done.</p>
+ <div class="achs">${L.map(a=>`<div class="ach${a.done?" done":""}"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#i-${a.icon}"/></svg></span><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small>${a.max>1&&!a.done?`<span class="ap"><i style="width:${Math.round(100*a.cur/a.max)}%"></i></span><small>${a.cur}/${a.max}</small>`:""}</span></div>`).join("")}</div></div>`}
+let ACH=store.get("cdb-ach",null);
+function checkAch(silent){const done=achList().filter(a=>a.done);if(ACH===null){ACH=done.map(a=>a.id);store.set("cdb-ach",ACH);return}
+ const nw=done.filter(a=>!ACH.includes(a.id));if(!nw.length)return;ACH=[...ACH,...nw.map(a=>a.id)];store.set("cdb-ach",ACH);if(silent)return;
+ nw.forEach((a,i)=>setTimeout(()=>{sfx("ach");const el=document.createElement("div");el.className="toast";el.setAttribute("role","status");
+  el.innerHTML=`<span class="ai"><svg class="ic" aria-hidden="true"><use href="#i-${a.icon}"/></svg></span><span><small>ACHIEVEMENT UNLOCKED</small><b>${esc(a.name)}</b></span>`;document.body.append(el);setTimeout(()=>el.remove(),3400)},400+i*1500))}
+/* ---- daily challenge ---- */
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function daily(){const k=dayKey();let h=2166136261;for(const c of "precompile"+k)h=Math.imul(h^c.charCodeAt(0),16777619);let s=h>>>0;
+ const R=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const smode=R()<.5?"regular":"advanced",lvl=1+Math.floor(R()*6),r=SCN[smode][lvl-1],bot=[...r[2]],si=Math.floor(R()*3),pool=P.map(p=>p.name).filter(n=>!bot.includes(n)).sort(),old=bot[si];
+ bot[si]=pool[Math.floor(R()*pool.length)];return{key:k,smode,lvl,name:r[1],plays:r[3],ctrl:r[4],bot,old,nw:bot[si],seed:R()}}
+function dailyDone(){const k=dayKey();return H.some(h=>h.daily===k&&h.result==="you")}
+function renderDaily(){const el=$("dailyP");if(!el)return;const d=daily(),done=dailyDone(),miss=[...new Set(d.bot.map(n=>byName(n).set).filter(s=>!cfg.sets.includes(s)))];
+ el.innerHTML=`<div class="dtop"><span class="k">DAILY CHALLENGE · ${new Date().toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span>${done?'<span class="dok">✓ Completed</span>':""}</div>
+ <h3 class="dn">LVL ${d.lvl} · ${esc(d.name)} <span class="md2">${SMODE[d.smode][0]}</span></h3>
+ <p class="hint" style="margin:4px 0 0">Twist: the BOT swaps <b style="color:var(--ink)">${esc(d.old)}</b> for <b style="color:var(--bot)">${esc(d.nw)}</b>. Same challenge for everyone today.</p>
+ ${ptrHTML(d.bot)}${miss.length?`<p class="hint" style="color:var(--gold)">Needs ${miss.map(s=>esc(SETS[s])).join(", ")}: tick it under Sets you own.</p>`:""}
+ <button class="pri" id="dPlay"${miss.length?" disabled":""}>${done?"Play again":"Play today's challenge"}</button>`}
+function startDaily(){const d=daily();cfg.sets=[...document.querySelectorAll("input[name=sets]:checked")].map(i=>i.value);if(d.bot.some(n=>!cfg.sets.includes(byName(n).set)))return;
+ const sc={lvl:d.lvl,name:"Daily · "+d.name,p:[...d.bot],plays:d.plays,ctrl:d.ctrl,smode:d.smode,daily:d.key};store.set("cdb-cfg",cfg);
+ S={you:[],bot:[...sc.p],seq:["you","you","you"],i:0,log:[],first:"you",saved:null,last:null,mode:"solo",sc};undo=[];filt={q:"",set:"all"};$("q").value="";
+ const v=validCombos().sort((a,b)=>a.id<b.id?-1:1);S.combo=v.length?v[Math.floor(d.seed*v.length)].id:null;
+ scrollTo(0,0);log("sys",`Daily challenge · ${SMODE[sc.smode][0]} · LVL ${sc.lvl}`);sfx("load");show("draft");step()}
+
+function useCombo(id){const c=comboById(id);if(!c||!canSwap()||!validCombos().some(x=>x.id===id))return;sfx("load");undo.push(JSON.stringify(S));
+ S.you=[...c.protocols];S.i=S.seq.length;S.last="you";S.combo=c.id;S.applied=c.id;log("you",`<b>Combo: ${esc(c.name)}</b><br>${c.protocols.map(esc).join(" · ")}`);
+ const el=document.createElement("div");el.className="pop you";el.setAttribute("role","status");el.innerHTML=`<div class="cx"><svg class="ic" aria-hidden="true"><use href="#i-${esc(STY(c.style).icon)}"/></svg><small>PLAYER · COMBO LOADED</small><b>${esc(c.name)}</b><span class="tags">${c.protocols.map(n=>`<em>${esc(n)}</em>`).join("")}</span></div>`;document.body.append(el);setTimeout(()=>el.remove(),1200);
+ if(S.saved){const h=H.find(x=>x.id===S.saved);if(h){h.you=[...S.you];h.combo=c.name;saveH()}}
+ step();if(S.saved)finishSolo()}
+
+let tyT=null;function typeLine(){const el=$("ty");if(!el)return;const lines=["> BOT online. Choose a scenario.","> Loading protocols...","> Compile all 3 to win."];let li=0,ci=0;clearInterval(tyT);
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=lines[0];return}
+ tyT=setInterval(()=>{const L=lines[li];ci++;el.textContent=L.slice(0,ci);if(ci>=L.length+18){ci=0;li=(li+1)%lines.length}},55)}
+function heroStats(){const el=$("heroStats");if(!el)return;const st=stats(),A=achList();
+ el.innerHTML=`<a class="chip" href="#record" data-jump="campPanel"><b>${totalStars()}/36</b>★ Campaign</a><a class="chip" href="#record" data-jump="achPanel"><b>${A.filter(a=>a.done).length}/${A.length}</b>Achievements</a><span class="chip"><b>${st.played?st.rate+"%":"–"}</b>Win rate</span>`}
+function burst(){const c=$("fx");if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const x=c.getContext("2d"),W=c.width=innerWidth,Hh=c.height=innerHeight;
+ const cols=["#3CE6D6","#FF5C74","#FFD76A","#ffffff"],ps=Array.from({length:150},()=>({x:W/2,y:Hh*.45,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:Math.random()*6+3,c:cols[Math.random()*4|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));let f=0;
+ (function tick(){x.clearRect(0,0,W,Hh);ps.forEach(p=>{p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-f/110);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<115)requestAnimationFrame(tick);else x.clearRect(0,0,W,Hh)})()}
+function countUp(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;document.querySelectorAll(".kpi b").forEach(b=>{const m=b.textContent.match(/^(\d+)(%?)$/);if(!m)return;const n=+m[1],suf=m[2];let i=0;const st=performance.now();(function f(now){const k=Math.min(1,(now-st)/700);b.textContent=Math.round(n*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f)})(st)})}
+function start(){
+ cfg.sets=[...document.querySelectorAll("input[name=sets]:checked")].map(i=>i.value);
+ cfg.mode="solo";
+ {let sc;if(cfg.lvl==="c"){const C=cfg.custom;if(C.p.length!==3){$("startMsg").textContent="Pick exactly 3 BOT protocols.";return}sc={lvl:null,name:"Custom",p:[...C.p],plays:C.plays.filter(Boolean),ctrl:C.ctrl}}
+  else{const r=SCN[cfg.smode][+cfg.lvl-1];sc={lvl:r[0],name:r[1],p:r[2],plays:r[3],ctrl:r[4]}}
+  sc.smode=cfg.smode;if(inSets().length<6){$("startMsg").textContent="Choose more sets for your picks.";return}
+  $("startMsg").textContent="";store.set("cdb-cfg",cfg);
+  S={you:[],bot:[...sc.p],seq:["you","you","you"],i:0,log:[],first:"you",saved:null,last:null,mode:"solo",sc};undo=[];filt={q:"",set:"all"};$("q").value="";
+  const miss=[...new Set(sc.p.map(n=>byName(n).set).filter(x=>!cfg.sets.includes(x)))];
+  if(miss.length){const pool=CB.combos.filter(c=>Array.isArray(c.protocols)&&c.protocols.length===3&&c.protocols.every(n=>byName(n)&&cfg.sets.includes(byName(n).set)));
+   let c=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;if(!c){const r=[...inSets()].sort(()=>Math.random()-.5).slice(0,3).map(p=>p.name);c={name:"Random trio",protocols:r}}
+   S.bot=[...c.protocols];S.modified=true;S.botCombo=c.name;S.auto=miss.map(x=>SETS[x]);
+   setTimeout(()=>{const el=document.createElement("div");el.className="pop bot";el.setAttribute("role","status");el.innerHTML=`<div class="cx"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg><small>${esc(S.auto.join(", "))} OFF · BOT GOT A RANDOM COMBO</small><b>${esc(c.name)}</b><span class="tags">${S.bot.map(n=>`<em>${esc(n)}</em>`).join("")}</span></div>`;document.body.append(el);setTimeout(()=>el.remove(),2200)},350)}
+  scrollTo(0,0);log("sys",`Solo · ${SMODE[sc.smode][0]} · ${sc.lvl?"LVL "+sc.lvl+" ":""}${esc(sc.name)}`);if(S.auto)log("sys",`${esc(S.auto.join(", "))} is off · BOT combo: ${esc(S.botCombo)}<br>${S.bot.map(esc).join(" · ")}`);show("draft");step();return}
+ if(inSets().length<6){$("startMsg").textContent="Choose sets with at least 6 protocols.";return}
+ $("startMsg").textContent="";store.set("cdb-cfg",cfg);
+ const f=cfg.first==="random"?(Math.random()<.5?"you":"bot"):cfg.first;
+ S={you:[],bot:[],seq:order(f),i:0,log:[],first:f,saved:null,last:null};undo=[];filt={q:"",set:"all"};$("q").value="";
+ scrollTo(0,0);log("sys",`Start · ${f==="you"?"Player":"Bot"} first · ${DIFF[cfg.diff].l}`);show("draft");step()}
+const log=(w,t)=>S.log.unshift({w,t});
+function step(){renderDraft();if(S.i>=S.seq.length){finish();return}if(S.seq[S.i]==="bot"){clearTimeout(timer);timer=setTimeout(botPick,1300)}}
+function popup(n,who){sfx("pick");const p=byName(n),el=document.createElement("div");el.className="pop "+who;el.setAttribute("role","status");
+ el.innerHTML=`<div class="cx"><svg class="ic" aria-hidden="true"><use href="#i-${who==="you"?"pick":"robot"}"/></svg><small>${who==="you"?"PLAYER":"BOT"} · PROTOCOL LOADED</small><b>${esc(n)}</b><span class="tags">${p.tags.length?p.tags.map(x=>`<em>${esc(LBL[x]||x)}</em>`).join(""):"<em>wildcard</em>"}</span></div>`;
+ document.body.append(el);setTimeout(()=>el.remove(),1200)}
+function botPick(){if(!S||S.i>=S.seq.length||S.seq[S.i]!=="bot")return;const r=avail().map(c=>score(c,S.bot,S.you,DIFF[cfg.diff],true)).sort((a,b)=>b.total-a.total)[0];
+ S.bot.push(r.c.name);S.last="bot";popup(r.c.name,"bot");log("bot",`<b>Bot: ${esc(r.c.name)}</b><br>${esc(r.why)}`);S.i++;step()}
+function suggest(){const W=S.mode==="solo"?(S.sc.smode==="regular"?{s:1.2,c:.4,d:0}:{s:1,c:1.2,d:0}):{s:1,c:1,d:.6};const all=avail().map(c=>score(c,S.you,S.bot,W,false)).sort((a,b)=>b.total-a.total);
+ const used=new Set(H.flatMap(h=>h.you));const top=all.slice(0,3);
+ if(used.size&&!top.some(r=>!used.has(r.c.name))){const nu=all.find(r=>!used.has(r.c.name));if(nu)top[2]=nu}
+ return top.map(r=>({...r,fresh:used.size>0&&!used.has(r.c.name)}))}
+let rolling=false;
+function randomPick(){if(!myTurn()||rolling)return;const pool=avail();if(!pool.length)return;rolling=true;$("rand").disabled=true;
+ const slot=document.querySelector(".you .pk.now .pn"),final=pool[Math.floor(Math.random()*pool.length)].name;
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let k=0;
+ const tick=()=>{sfx("tick");if(slot)slot.textContent=pool[Math.floor(Math.random()*pool.length)].name;k++;
+  if(k<(reduce?1:14))setTimeout(tick,40+k*9);else{rolling=false;$("rand").disabled=false;youPick(final,true)}};tick()}
+function youPick(n,rnd){if(rolling&&!rnd)return;if(!myTurn()||!avail().some(p=>p.name===n))return;undo.push(JSON.stringify(S));const top=suggest()[0];
+ S.you.push(n);S.last="you";popup(n,"you");log("you",`<b>Player: ${esc(n)}</b>${rnd?" (random)":""}${!rnd&&top&&top.c.name!==n?`<br>Top suggestion: ${esc(top.c.name)}`:""}`);S.i++;step()}
+
+function slots(list,who){const nextIdx=S.i<S.seq.length&&S.seq[S.i]===who?list.length:-1;return[0,1,2].map(k=>{const n=list[k];
+ if(!n)return`<div class="pk em${k===nextIdx?" now":""}"><span class="pn">${k===nextIdx?"Picking":"Slot "+(k+1)}</span>${k===nextIdx?'<span class="ps">Locking in</span>':""}</div>`;
+ const p=byName(n),sw=canSwap(),tag=sw?"button":"div";return`<${tag} class="pk${S.last===who&&k===list.length-1?" in":""}${sw?" swap":""}" style="--pc:${PC[n]||"#64748B"}"${sw?` data-swap="${k}" data-who="${who}" aria-label="Swap ${who==="bot"?"BOT":"your"} protocol ${esc(n)}"`:""}><svg class="gly" aria-hidden="true"><use href="#i-${glyph(p)}"/></svg>${sw?'<span class="swb" aria-hidden="true"><svg class="ic"><use href="#i-refresh"/></svg></span>':""}<span class="pn">${esc(n)}</span><span class="ps">${esc(SETS[p.set])}${p.tags.length?" · "+esc(p.tags.slice(0,2).map(x=>LBL[x]||x).join(" · ")):""}</span></${tag}>`}).join("")}
+function canSwap(){if(!S||S.mode!=="solo")return false;const h=S.saved&&H.find(x=>x.id===S.saved);return!(h&&h.result)}
+function swapOpts(k,w){w=w||swapW||"bot";const own=w==="bot"?S.bot:S.you,oth=w==="bot"?S.you:S.bot;return P.filter(p=>cfg.sets.includes(p.set)&&!oth.includes(p.name)&&!own.some((b,j)=>j!==k&&b===p.name)&&p.name!==own[k])}
+let swapK=null,swapW="bot";
+function openSheet(k,w){swapK=k;swapW=w||"bot";const own=swapW==="bot"?S.bot:S.you;$("shT").textContent=(swapW==="bot"?"Replace BOT's ":"Replace your ")+own[k];$("shQ").value="";const d=S.sc.p[k];$("shReset").hidden=swapW!=="bot"||S.bot[k]===d;$("shReset").textContent="Back to "+d;$("shNote").textContent=swapW==="bot"?"Swapping BOT protocols makes a scenario easier, as the rulesheet suggests.":"Pick a new protocol for this slot.";
+renderSheet();$("sheet").hidden=false;$("shQ").focus()}
+function renderSheet(){const q=$("shQ").value.toLowerCase(),o=swapOpts(swapK).filter(p=>!q||p.name.toLowerCase().includes(q)||tagTxt(p).toLowerCase().includes(q));
+ $("shList").innerHTML=o.length?o.map(p=>`<button class="p" data-pickbot="${esc(p.name)}"><span class="st">${esc(SETS[p.set])}</span><span class="nm">${esc(p.name)}${isNew(p.name)?NW:""}</span><span class="tags">${p.tags.map(x=>`<em>${esc(LBL[x]||x)}</em>`).join("")}</span></button>`).join(""):'<p class="empty">No protocols match.</p>'}
+function closeSheet(){$("sheet").hidden=true;swapK=null}
+function setYou(k,n){const old=S.you[k];if(!n||old===n||!swapOpts(k,"you").some(p=>p.name===n)){closeSheet();return}
+ S.you[k]=n;S.last=null;if(S.applied&&!comboById(S.applied).protocols.every(x=>S.you.includes(x)))S.applied=null;log("you",`Swap: ${esc(old)} → ${esc(n)}`);closeSheet();popup(n,"you");
+ if(S.saved){const h=H.find(x=>x.id===S.saved);if(h){h.you=[...S.you];h.combo=S.applied?comboById(S.applied).name:null;saveH()}}
+ renderDraft();if(S.i>=S.seq.length)finishSolo()}
+
+function setBot(k,n){const old=S.bot[k];if(!n||old===n){closeSheet();return}if(n===S.sc.p[k]||swapOpts(k).some(p=>p.name===n)){}else{closeSheet();return}
+ S.bot[k]=n;S.botCombo=null;S.modified=S.bot.some((b,j)=>b!==S.sc.p[j]);S.last=null;log("sys",`BOT swap: ${esc(old)} → ${esc(n)}`);closeSheet();popup(n,"bot");
+ if(S.saved){const h=H.find(x=>x.id===S.saved);if(h){h.bot=[...S.bot];h.modified=S.modified;saveH()}}
+ renderDraft();if(S.i>=S.seq.length)finishSolo()}
+function scriptHTML(sc){const r=(i,t,s,c)=>`<div class="irow"${c?` style="--c:${c}"`:""}><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg></span><span><b>${t}</b><span>${s}</span></span></div>`;
+ return`<summary><h2 style="display:inline">${'<svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg>'} BOT script details</h2></summary><p class="hint" style="margin-top:2px">${esc(SMODE[sc.smode][0])}${sc.lvl?" · LVL "+sc.lvl:""} · ${esc(sc.name)} · ${esc(SMODE[sc.smode][1])}</p><div style="margin-top:4px">${
+ sc.plays.map((p,k)=>r(PLAY[p][0],`Card ${k+1}: ${PLAY[p][1]}`,PLAY[p][2]+(p==="up"?"":". Tie: you choose"),"var(--bot)")).join("")}${r(CTRL[sc.ctrl][0],"Control: "+CTRL[sc.ctrl][1],"When the BOT loses Control: "+CTRL[sc.ctrl][2],"var(--gold)")}</div>`}
+function renderBotTurn(){const bt=$("botTurn"),sc=S.sc,done=S.i>=S.seq.length;bt.hidden=!done;if(!done)return;
+ const PLD={up:["Face up","In the line that matches its protocol."],low:["Face down in lowest line","In the BOT's line with the lowest total value. Tie: you choose the line."],high:["Face down in highest line","In the BOT's line with the highest total value. Tie: you choose the line."]};
+ const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+ bt.innerHTML=`<div class="bt-h"><span class="tag">BOT TURN</span><span class="btlv">${sc.lvl?"LVL "+sc.lvl:"CUSTOM"}</span><span class="md">${SMODE[sc.smode][0]}${S.modified?" · swapped":""}</span><h2>${esc(sc.name)}</h2></div>
+ <div class="bt-note">${ic("robot")}<span>${sc.smode==="regular"?"<b>Regular:</b> ignore commands on BOT cards. Only values count.":"<b>Advanced:</b> resolve commands on BOT cards like a normal player."}</span></div>
+ <div>${sc.plays.map((p,k)=>`<div class="bt-s"><span class="n">${k+1}</span><span class="i">${ic(PLAY[p][0])}</span><span><b>${PLD[p][0]}</b><span class="d">${PLD[p][1]}</span></span></div>`).join("")}
+ <div class="bt-s ct"><span class="n">${ic("control")}</span><span class="i">${ic(CTRL[sc.ctrl][0])}</span><span><b>Control: ${CTRL[sc.ctrl][1]}</b><span class="d">When the BOT loses Control: ${CTRL[sc.ctrl][2]}.</span></span></div></div>`}
+function renderScript(){const el=$("script"),bar=$("scenBar");if(!S||S.mode!=="solo"){el.hidden=true;bar.hidden=true;$("botTurn").hidden=true;return}renderBotTurn();el.hidden=false;el.innerHTML=scriptHTML(S.sc);
+ const sc=S.sc,sh={up:"Face up",low:"Face down · lowest",high:"Face down · highest"};bar.hidden=S.i>=S.seq.length;
+ bar.innerHTML=`<span class="lv1"><b>${sc.lvl?"LVL "+sc.lvl:"CUSTOM"}</b><span>${esc(sc.name)}</span><small>${SMODE[sc.smode][0]}${S.modified?(S.botCombo?" · BOT: "+esc(S.botCombo).toUpperCase():" · SWAPPED"):""}</small></span>${sc.plays.map((p,k)=>`<span class="ch"><svg class="ic" aria-hidden="true"><use href="#i-${PLAY[p][0]}"/></svg>${k+1}: ${sh[p]}</span>`).join("")}<span class="ch ct"><svg class="ic" aria-hidden="true"><use href="#i-${CTRL[sc.ctrl][0]}"/></svg>Control: ${CTRL[sc.ctrl][1]}</span>`}
+function renderDraft(){$("rand").hidden=!myTurn();$("nwLegend").innerHTML=triedSet().size?NW.replace('class="nw"','class="nw" style="margin:0 4px 0 0"')+"= never tried":"";$("swapHint").hidden=!canSwap();renderCombo();
+ $("youSlots").innerHTML=slots(S.you,"you");$("botSlots").innerHTML=slots(S.bot,"bot");const pips=n=>[0,1,2].map(k=>`<i class="${k<n?"f":""}"></i>`).join("");$("youN").innerHTML=pips(S.you.length);$("botN").innerHTML=pips(S.bot.length);$("botD").textContent=S.mode==="solo"?(S.sc.lvl?"LVL "+S.sc.lvl:"CUSTOM"):DIFF[cfg.diff].l.toUpperCase();renderScript();$("vsl").textContent=S.i>=S.seq.length?"LOCKED":`PICK ${S.i+1}/${S.seq.length}`;
+ const st=S.i>=S.seq.length?(S.mode==="solo"?"Ready to play":"Draft complete"):myTurn()?"Player's pick":"Bot is picking…";
+ $("tline").innerHTML=S.seq.map((w,k)=>`<span class="tl ${w}${k<S.i?" done":""}${k===S.i?" now":""}"><i></i>${k+1} · ${w==="you"?"Player":"Bot"}</span>`).join("")+`<span class="status" style="color:${S.i>=S.seq.length?"var(--gold)":myTurn()?"var(--you)":"var(--bot)"}">${st}</span>`;
+ const sg=myTurn()?suggest():[];$("adv").hidden=!sg.length;
+ $("sugs").innerHTML=sg.map((r,k)=>`<div class="sug"><span class="rk">${k+1}</span><span><span class="nm">${esc(r.c.name)}${r.fresh?' <span class="fresh">Never tried</span>':""}</span><span class="why"><svg class="ic" aria-hidden="true"><use href="#i-${r.kind}"/></svg>${esc(r.why)}</span></span><button class="pri" data-n="${esc(r.c.name)}" aria-label="Pick ${esc(r.c.name)}"><svg class="ic" aria-hidden="true"><use href="#i-pick"/></svg></button></div>`).join("");
+ const rec=new Set(sg.map(r=>r.c.name)),q=filt.q.toLowerCase();
+ $("fsets").innerHTML=[["all","All"],...cfg.sets.map(s=>[s,s])].map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${filt.set===v}">${esc(l)}</button>`).join("");
+ const list=inSets().filter(p=>(filt.set==="all"||p.set===filt.set)&&(!q||p.name.toLowerCase().includes(q)||tagTxt(p).toLowerCase().includes(q)));
+ $("pool").innerHTML=list.length?list.map(p=>{const ty=S.you.includes(p.name),tb=S.bot.includes(p.name),t=ty||tb;
+  return`<button style="--pc:${PC[p.name]||"#64748B"}" class="p${rec.has(p.name)&&!t?" rec":""}${t?" taken "+(ty?"ty":"tb"):""}" data-n="${esc(p.name)}"${t||!myTurn()?" disabled":""} aria-label="${esc(p.name)}${ty?", your pick":tb?", bot's pick":""}"><svg class="pg" aria-hidden="true"><use href="#i-${glyph(p)}"/></svg><span class="st">${esc(SETS[p.set])}</span><span class="nm">${esc(p.name)}${isNew(p.name)?NW:""}</span><span class="tags">${p.tags.length?p.tags.map(x=>`<em>${esc(LBL[x]||x)}</em>`).join(""):"<em>unknown</em>"}</span></button>`}).join(""):`<p class="empty">No protocols match.</p>`;
+ $("log").innerHTML=S.log.map(l=>`<li style="${l.w==="you"?"--c:var(--you)":l.w==="bot"?"--c:var(--bot)":""}">${l.t}</li>`).join("");
+ $("undo").disabled=!undo.length||S.i>=S.seq.length;$("result").hidden=S.i<S.seq.length}
+
+const power=(m,o)=>m.reduce((a,n)=>a+syn(byName(n),m.filter(x=>x!==n))[0]/2+ctr(byName(n),o)[0],0);
+function finish(){
+ if(!S.saved){const id=Date.now();S.saved=id;const rec={id,combo:S.applied&&comboById(S.applied)?comboById(S.applied).name:null,date:new Date().toISOString(),you:[...S.you],bot:[...S.bot],diff:S.mode==="solo"?null:cfg.diff,first:S.first,result:null};
+  if(S.mode==="solo")Object.assign(rec,{mode:"solo",smode:S.sc.smode,lvl:S.sc.lvl,scName:S.sc.name,modified:!!S.modified,daily:S.sc.daily||null,botCombo:S.botCombo||null});H.push(rec);saveH()}
+ if(S.mode==="solo"){finishSolo();return}
+ const y=power(S.you,S.bot),b=power(S.bot,S.you),pct=Math.round(100*y/((y+b)||1));
+ const h=H.find(x=>x.id===S.saved);
+ $("result").innerHTML=`<h2><svg class="ic" aria-hidden="true"><use href="#i-game"/></svg> Draft done · go play</h2><p class="hint" style="font-size:14px">Draft strength: Player ${y.toFixed(1)} · Bot ${b.toFixed(1)}</p>
+ <div class="meter" role="img" aria-label="Draft strength: you ${pct}%, bot ${100-pct}%"><i style="width:${pct}%"></i></div>
+ <h3 style="margin-top:16px"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Which combo won?</h3>
+ <div class="row">${h.result?`<span class="badge ${h.result==="you"?"w":"l"}" style="font-size:14px;padding:8px 12px">${(h.result==="you"?h.you:h.bot).map(esc).join(" + ")} won · saved</span><button class="ghost" data-res="">Change</button>`:`<button class="pri" data-res="you">${S.you.map(esc).join(" + ")}</button><button data-res="bot" style="border-color:var(--bot);color:var(--bot)">${S.bot.map(esc).join(" + ")}</button><button class="ghost" id="later">Log later</button>`}<button class="ghost" id="again">New match</button></div>`}
+function finishSolo(){const h=H.find(x=>x.id===S.saved),sc=S.sc,nxt=sc.lvl&&sc.lvl<6?SCN[sc.smode][sc.lvl]:null;
+ const tips=`<div style="margin-top:12px">${[["refresh","Too easy?","Skip the next scenario."],["shift","Too hard?","Swap 1–3 BOT protocols for ones you choose."],["control","Still too hard?","Keep or take Control when it would reset."],["draw","Still too hard?","Choose your 5 starting cards, then shuffle."]].map(([i,a,b])=>`<div class="irow" style="--c:var(--gold)"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg></span><span><b>${a}</b><span>${b}</span></span></div>`).join("")}</div>`;
+ $("result").innerHTML=`<h2><svg class="ic" aria-hidden="true"><use href="#i-game"/></svg> Your trio is locked in · go play</h2><p class="hint" style="font-size:14px">Set up the BOT with ${S.bot.map(esc).join(", ")} and follow the BOT script.${S.modified?" (Swapped from the scenario.)":""}</p>
+ <h3 style="margin-top:16px"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Result</h3>
+ <div class="row">${h.result?`<span class="badge ${h.result==="you"?"w":"l"}" style="font-size:14px;padding:8px 12px">${h.result==="you"?"Scenario cleared":"BOT won"} · saved</span><button class="ghost" data-res="">Change</button>`:`<button class="pri" data-res="you">I won</button><button data-res="bot" style="border-color:var(--bot);color:var(--bot)">BOT won</button><button class="ghost" id="later">Log later</button>`}${h.result==="you"&&nxt?`<button class="pri" id="nextLvl">Next: LVL ${nxt[0]} ${esc(nxt[1])}</button>`:""}<button class="ghost" id="again">New match</button></div>${h.result==="bot"?tips:""}`}
+function setResult(id,r){const h=H.find(x=>x.id===id);if(!h)return;h.result=r||null;saveH()}
+
+function comboName(ps){const k=[...ps].sort().join('+');const c=(CB.combos||[]).find(c=>[...c.protocols].sort().join('+')===k);return c?c.name:null}
+function stats(){const done=H.filter(h=>h.result),w=done.filter(h=>h.result==="you").length,l=done.length-w;
+ const pr={};for(const h of H)for(const n of h.you){pr[n]=pr[n]||{n,p:0,g:0,w:0};pr[n].p++;if(h.result){pr[n].g++;if(h.result==="you")pr[n].w++}}
+ const bb={};for(const h of done.filter(h=>h.result==="bot"))for(const n of h.bot)bb[n]=(bb[n]||0)+1;
+ const byD=Object.keys(DIFF).map(k=>{const d=done.filter(h=>h.diff===k);return[k,d.length,d.filter(h=>h.result==="you").length]});
+ const cb={};const key=a=>[...a].sort().join(" + ");
+ for(const h of H){for(const side of["you","bot"]){const k=key(h[side]);cb[k]=cb[k]||{k,name:comboName(h[side]),g:0,w:0,you:0,bot:0};cb[k][side]++;if(h.result){cb[k].g++;if(h.result===side)cb[k].w++}}}
+ const combos=Object.values(cb).filter(c=>c.g).sort((a,b)=>b.w-a.w||(b.w/b.g)-(a.w/a.g)||b.g-a.g);
+ return{combos,tried:Object.keys(cb).length,played:done.length,w,l,rate:done.length?Math.round(100*w/done.length):0,pending:H.length-done.length,prot:Object.values(pr).sort((a,b)=>b.p-a.p||b.w-a.w),bb:Object.entries(bb).sort((a,b)=>b[1]-a[1]).slice(0,5),byD}}
+function renderRecord(){setTimeout(countUp,0);const st=stats();
+ if(!H.length){$("v-record").innerHTML=`<div class="panel empty"><h2 style="color:var(--ink)">No matches yet</h2><p>Play a draft to start your record.</p><a href="#draft" style="color:var(--you)">Start a match</a></div>${backupHTML()}`;return}
+ const fmt=d=>{const t=new Date(d);return isNaN(t)?esc(d):t.toLocaleDateString(undefined,{day:"numeric",month:"short"})};
+ $("v-record").innerHTML=`<div class="kpis">
+  <div class="panel kpi"><span>Matches logged</span><b>${st.played}</b></div>
+  <div class="panel kpi"><span>Combos tried</span><b>${st.tried}</b></div>
+  <div class="panel kpi"><span>Your win rate</span><b style="color:var(--you)">${st.played?st.rate+"%":"–"}</b></div>
+  <div class="panel kpi"><span>Awaiting result</span><b style="color:${st.pending?"var(--gold)":"inherit"}">${st.pending}</b></div></div>
+ ${FAV.length?`<div class="panel" style="margin-top:14px"><h2>♥ Favourite trios</h2><div style="margin-top:6px">${[...FAV].sort((a,b)=>(b.rating||0)-(a.rating||0)).map((f,i)=>`<div class="lb"${i>=5?' data-xf hidden':''} style="grid-template-columns:minmax(0,1fr) auto"><span><span class="nm">${esc(f.name)}</span><small>${f.protocols.map(esc).join(" · ")} · played ${f.plays||1}×</small></span><span class="sc">${f.rating?`<span class="st2">${starTxt(f.rating)}</span>`:""}<button class="ghost" data-unfav="${esc(f.key)}" aria-label="Remove ${esc(f.name)} from favourites" style="min-height:32px;padding:2px 10px;margin-left:8px;font-size:13px">✕</button></span></div>`).join("")}${FAV.length>5?`<button class="ghost more" data-morefav>Show all ${FAV.length} favourites</button>`:""}</div></div>`:""}
+ <div class="panel" style="margin-top:14px"><h2><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg> Winning combos</h2>${st.combos.length?`<div style="margin-top:8px">${st.combos.map((c,i)=>{const pc=Math.round(100*c.w/c.g);return`<div class="lb"${i>=8?' data-x hidden':''}><span class="rk" style="color:${i<3?"var(--gold)":"var(--mut)"}">${i+1}</span><span><span class="nm">${c.name?esc(c.name):'<span class="cust">Custom</span>'}</span><small>${esc(c.k)} · ${c.you?`player ×${c.you}`:""}${c.you&&c.bot?" · ":""}${c.bot?`bot ×${c.bot}`:""}</small></span><span class="sc"><b>${c.w}W</b><small>${pc}% of ${c.g}</small></span><div class="bar2"><i style="width:${pc}%;background:${i<3?"var(--gold)":"var(--you)"}"></i></div></div>`}).join("")}${st.combos.length>8?`<button class="ghost more" data-more>Show all ${st.combos.length} combos</button>`:""}</div>`:'<p class="hint">No results yet.</p>'}</div>
+ ${campaignHTML()}${achHTML()}
+ <div class="cols rcols">
+  <div class="panel"><h2><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Top 10 favourites</h2><div style="margin-top:6px">${st.prot.slice(0,10).map((r,i)=>{const pc=r.g?Math.round(100*r.w/r.g):null;return`<div class="lb"><span class="rk" style="color:${i<3?"var(--gold)":"var(--mut)"}">${i+1}</span><span><span class="nm">${esc(r.n)}</span><small>picked ${r.p}×</small></span><span class="sc">${pc===null?'<small>no results</small>':`<b>${pc}%</b><small>${r.w} of ${r.g} won</small>`}</span><div class="bar2"><i style="width:${pc||0}%;background:${i<3?"var(--gold)":"var(--you)"}"></i></div></div>`}).join("")}</div></div>
+  <div class="grid">
+   ${H.some(h=>h.diff&&h.mode!=="solo")?`<div class="panel"><h2>Draft vs bot (old)</h2><table style="margin-top:8px"><thead><tr><th>Bot</th><th class="r">Played</th><th class="r">Won</th></tr></thead><tbody>${st.byD.map(([k,p,w])=>`<tr><td>${DIFF[k].l}</td><td class="r">${p}</td><td class="r">${p?Math.round(100*w/p)+"%":"–"}</td></tr>`).join("")}</tbody></table></div>`:""}
+   <div class="panel"><h2>Bot protocols that beat you</h2>${st.bb.length?`<table style="margin-top:8px"><tbody>${st.bb.map(([n,c])=>`<tr><td class="n">${esc(n)}</td><td class="r">${c} win${c>1?"s":""}</td></tr>`).join("")}</tbody></table>`:'<p class="hint">None yet.</p>'}</div>
+  </div></div>
+ <div class="panel" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Match history</h2><button class="ghost" id="clr">Clear history</button></div><div id="clrAsk" hidden class="hint" style="margin-top:10px">Delete all ${H.length} matches? <button id="clrYes" style="margin-left:6px;color:var(--bot);border-color:var(--bot)">Delete</button> <button id="clrNo" class="ghost">Cancel</button></div>
+  <div style="margin-top:6px">${[...H].reverse().map(h=>`<div class="mrow"><div>${h.result?(()=>{const n=comboName(h.result==="you"?h.you:h.bot);return`<span class="wcb ${h.result==="you"?"y":"b"}">${n?esc(n):"Custom"}</span>`})():""}<span class="n" style="color:var(--you)">${h.you.map(esc).join(" · ")}</span> <span style="color:var(--mut)">vs</span> <span class="n" style="color:var(--bot)">${h.bot.map(esc).join(" · ")}</span><small>${fmt(h.date)} · ${h.mode==="solo"?`${h.daily?"Daily · ":"Solo "}${SMODE[h.smode]?.[0]||""} ${h.lvl?"LVL "+h.lvl:"custom"}${h.modified?" · swapped":""}${h.botCombo?" · BOT: "+esc(h.botCombo):""}`:DIFF[h.diff]?.l||""}${h.first?` · ${h.first==="you"?"player":"bot"} picked first`:""}</small></div>
+   <div>${h.result?`<span class="badge ${h.result==="you"?"w":"l"}">${h.result==="you"?"Win":"Loss"}</span><button class="ghost" data-rate="${h.id}" style="min-height:30px;padding:2px 8px;margin-left:6px;font-size:12px;color:#FFD76A">${h.rating?starTxt(h.rating):"Rate"}</button>`:`<div class="mini"><button data-hr="${h.id}" data-v="you" style="color:var(--ok)">Won</button><button data-hr="${h.id}" data-v="bot" style="color:var(--bot)">Lost</button></div>`}<button class="ghost hdel" data-del="${h.id}" aria-label="Delete this match">✕</button></div>
+   <div class="delask" data-ask="${h.id}" hidden>Delete this match? <button data-delyes="${h.id}" style="color:var(--bot);border-color:var(--bot)">Delete</button> <button class="ghost" data-delno="${h.id}">Cancel</button></div></div>`).join("")}</div></div>${backupHTML()}`}
+function backupHTML(){return`<div class="panel backup" style="margin-top:14px"><h2><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Backup</h2><p class="hint" style="margin-top:2px">Save your record or move it to another device.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="bkCopy">Copy backup</button><button id="bkDl">Download</button><button id="bkOpen" class="ghost">Restore</button></div><p class="hint" id="bkMsg" role="status"></p><div id="bkBox" hidden><textarea id="bkTxt" placeholder="Paste a backup here" aria-label="Backup text"></textarea><button class="pri" id="bkLoad" style="margin-top:8px">Restore backup</button></div></div>`}
+
+function show(v){if(v!=="draft"||!S){$("scenBar").hidden=true}else if(S&&S.mode==="solo"){$("scenBar").hidden=S.i>=S.seq.length}
+ const draft=v==="draft";$("v-record").hidden=v!=="record";$("v-howto").hidden=v!=="howto";
+ $("tRec").toggleAttribute("aria-current",v==="record");$("tDraft").toggleAttribute("aria-current",draft);$("tHow").toggleAttribute("aria-current",v==="howto");
+ if(draft){$("setup").hidden=!!S;$("v-draft").hidden=!S;if(!S)renderSetup()}else{$("setup").hidden=true;$("v-draft").hidden=true;if(v==="record")renderRecord()}
+ if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}
+function route(){const h=location.hash.slice(1);show(["record","howto"].includes(h)?h:"draft");scrollTo(0,0)}
+
+$("start").onclick=start;
+document.addEventListener("change",e=>{const t=e.target;if(!$("setup").contains(t))return;
+ if(t.name==="mode"){cfg.mode=t.value;renderSolo()}else if(t.name==="smode"){cfg.smode=t.value;renderSolo()}else if(t.name==="lvl"){cfg.lvl=t.value;renderSolo()}
+ else if(t.name==="cctl")cfg.custom.ctrl=t.value;else if(t.dataset.cpl!==undefined){const k=+t.dataset.cpl;cfg.custom.plays[k]=t.value;cfg.custom.plays=cfg.custom.plays.slice(0,3);renderSolo()}
+ store.set("cdb-cfg",cfg);scWarn()});
+$("rand").onclick=randomPick;
+$("q").oninput=e=>{filt.q=e.target.value;renderDraft()};
+document.addEventListener("input",e=>{if(e.target.id==="shQ")renderSheet()});addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("rmodal").hidden)$("rmodal").hidden=true;if(!$("sheet").hidden)closeSheet();if(!$("cmodal").hidden)$("cmodal").hidden=true}});
+$("undo").onclick=()=>{if(!undo.length)return;clearTimeout(timer);S=JSON.parse(undo.pop());S.last=null;log("sys","Undid your last pick");renderDraft()};
+$("quit").onclick=()=>{clearTimeout(timer);S=null;$("scenBar").hidden=true;show("draft")};
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.closest("#fxBtn")){FX=!FX;store.set("cdb-fx",FX);renderFx();if(FX)sfx("pick");return}
+  const go=t.closest("[data-goto]");if(go){const[m,l]=go.dataset.goto.split(":");cfg.smode=m;cfg.lvl=l;store.set("cdb-cfg",cfg);if(!S){location.hash="#draft";setTimeout(()=>{const x=document.querySelector(`input[name=lvl][value="${l}"]`);x&&x.closest("label").scrollIntoView({block:"center"})},120)}else location.hash="#draft";return}
+ if(t.closest("[data-morefav]")){document.querySelectorAll("[data-xf]").forEach(x=>x.hidden=false);t.closest("[data-morefav]").remove();return}
+ const fvb=t.closest("[data-fav]");if(fvb){$("cmodal").hidden=true;useFav(fvb.dataset.fav);return}
+ if(t.closest("[data-allfav]")){cmTarget="you";cmStyle="fav";renderCombos();$("cmodal").hidden=false;return}
+ const stb=t.closest("[data-star]");if(stb){sfx("star");const n=+stb.dataset.star;rateN=rateN===n?0:n;if(rateN>=4&&!rateFav&&!t.closest("#rmodal").dataset.touched)rateFav=true;renderRate();return}
+ if(t.closest("#rFav")){rateFav=!rateFav;$("rmodal").dataset.touched="1";renderRate();return}
+ if(t.closest("#rSave")){saveRate();$("rmodal").dataset.touched="";return}
+ if(t.closest("#rSkip")||t.id==="rmodal"){$("rmodal").hidden=true;$("rmodal").dataset.touched="";return}
+ const unf=t.closest("[data-unfav]");if(unf){FAV=FAV.filter(f=>f.key!==unf.dataset.unfav);saveFav();renderRecord();return}
+ const rr=t.closest("[data-rate]");if(rr){openRate(+rr.dataset.rate);return}
+ const sw=t.closest("[data-swap]");if(sw&&canSwap()){openSheet(+sw.dataset.swap,sw.dataset.who);return}
+ if(t.closest("#cUse")){useCombo(S.combo);return}if(t.closest("#cShuf")){S.applied=null;rollCombo();renderCombo();return}if(t.closest("#cAll")){openCombos("you");return}if(t.closest("#botCombo")){openCombos("bot");return}
+ if(t.closest("#cmRand")){const v=combosFor("bot").filter(c=>!sameTrio(c.protocols,S.bot));if(v.length){$("cmodal").hidden=true;applyBotCombo(v[Math.floor(Math.random()*v.length)])}return}
+ if(t.closest("#cmReset")){if(S.sc.p.some(n=>S.you.includes(n))){$("cmHint").textContent="One of the scenario protocols is in your trio. Swap it out first.";return}$("cmodal").hidden=true;applyBotCombo({name:S.sc.name,protocols:[...S.sc.p]});return}
+ const cms=t.closest("[data-cms]");if(cms){cmStyle=cms.dataset.cms;renderCombos();return}
+ const cp2=t.closest("[data-cpick]");if(cp2){$("cmodal").hidden=true;if(cmTarget==="bot")applyBotCombo(comboById(cp2.dataset.cpick));else useCombo(cp2.dataset.cpick);return}
+ if(t.closest("#cmClose")||t.id==="cmodal"){$("cmodal").hidden=true;return}
+
+ const pb=t.closest("[data-pickbot]");if(pb&&swapK!==null){(swapW==="you"?setYou:setBot)(swapK,pb.dataset.pickbot);return}
+ if(t.closest("#shRand")&&swapK!==null){const o=swapOpts(swapK);if(o.length)(swapW==="you"?setYou:setBot)(swapK,o[Math.floor(Math.random()*o.length)].name);return}
+ if(t.closest("#shReset")&&swapK!==null){const d=S.sc.p[swapK];if(S.you.includes(d)){$("shT").textContent=`${d} is in your trio`;return}const j=S.bot.indexOf(d);if(j>-1&&j!==swapK){$("shT").textContent=`${d} is already in the BOT trio`;return}setBot(swapK,d);return}
+ if(t.closest("#shClose")||t.id==="sheet"){closeSheet();return}if(t.id==="toPool"){e.preventDefault();scrollTo({top:$("poolH").getBoundingClientRect().top+scrollY-document.querySelector(".bar").offsetHeight-12,behavior:"smooth"});return}
+ const n=t.closest("[data-n]");if(n&&!n.disabled&&$("v-draft").contains(n)){youPick(n.dataset.n);return}
+ const f=t.closest("[data-f]");if(f){filt.set=f.dataset.f;renderDraft();return}
+ const r=t.closest("[data-res]");if(r&&S){setResult(S.saved,r.dataset.res);if(r.dataset.res==="you")burst();if(r.dataset.res)sfx(r.dataset.res==="you"?"win":"lose");checkAch();renderDraft();finish();if(r.dataset.res){const id=S.saved;setTimeout(()=>openRate(id),r.dataset.res==="you"?900:250)}return}
+ if(t.id==="nextLvl"){cfg.lvl=String(S.sc.lvl+1);store.set("cdb-cfg",cfg);clearTimeout(timer);S=null;$("scenBar").hidden=true;show("draft");return}
+ const cp=t.closest("[data-cp]");if(cp){const C=cfg.custom,n=cp.dataset.cp;C.p=C.p.includes(n)?C.p.filter(x=>x!==n):C.p.length<3?[...C.p,n]:C.p;store.set("cdb-cfg",cfg);renderSolo();return}
+ if(t.id==="later"||t.id==="again"){clearTimeout(timer);S=null;$("scenBar").hidden=true;show(t.id==="later"?"record":"draft");return}
+ const dl=t.closest("[data-del]");if(dl){document.querySelectorAll("[data-ask]").forEach(a=>a.hidden=a.dataset.ask!==dl.dataset.del||!a.hidden);return}
+ const dn=t.closest("[data-delno]");if(dn){dn.parentElement.hidden=true;return}
+ const dy=t.closest("[data-delyes]");if(dy){const id=+dy.dataset.delyes;H=H.filter(h=>h.id!==id);saveH();if(S&&S.saved===id)S.saved=null;sfx("tick");renderRecord();return}
+ const ht=t.closest("[data-ht]");if(ht){document.querySelectorAll("[data-ht]").forEach(x=>x.setAttribute("aria-selected",x===ht));document.querySelectorAll("[data-htp]").forEach(x=>x.hidden=x.dataset.htp!==ht.dataset.ht);sfx("tick");scrollTo({top:0,behavior:"smooth"});return}
+ const jp=t.closest("[data-jump]");if(jp){setTimeout(()=>{const x=$(jp.dataset.jump);if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},250)}
+ const hr=t.closest("[data-hr]");if(hr){setResult(+hr.dataset.hr,hr.dataset.v);renderRecord();return}
+ if(t.closest("[data-more]")){document.querySelectorAll("[data-x]").forEach(x=>x.hidden=false);t.closest("[data-more]").remove();return}
+ if(t.id==="bkCopy"){const txt=JSON.stringify(H);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$("bkMsg").textContent="Copied. Paste it somewhere safe."}).catch(()=>{$("bkBox").hidden=false;$("bkTxt").value=txt;$("bkMsg").textContent="Copy the text below."});return}
+ if(t.id==="bkDl"){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(H)],{type:"application/json"}));a.download="precompile-backup.json";document.body.append(a);a.click();a.remove();$("bkMsg").textContent="Download started. If nothing happens, use Copy backup."}catch(e){$("bkMsg").textContent="Download blocked here. Use Copy backup."}return}
+ if(t.id==="bkOpen"){$("bkBox").hidden=false;$("bkTxt").value="";$("bkTxt").focus();return}
+ if(t.id==="bkLoad"){try{const d=JSON.parse($("bkTxt").value);if(!Array.isArray(d)||!d.every(h=>Array.isArray(h.you)&&Array.isArray(h.bot)))throw 0;
+  const ids=new Set(H.map(h=>h.id));const add=d.filter(h=>!ids.has(h.id)).map(h=>({id:+h.id||Date.now()+Math.random(),date:String(h.date||""),you:h.you.map(String).slice(0,3),bot:h.bot.map(String).slice(0,3),diff:DIFF[h.diff]?h.diff:"normal",first:h.first==="bot"?"bot":"you",result:h.result==="you"||h.result==="bot"?h.result:null}));
+  H=H.concat(add).sort((a,b)=>new Date(a.date)-new Date(b.date));saveH();renderRecord();$("bkMsg").textContent=`Restored ${add.length} match${add.length===1?"":"es"}.`}catch(e){$("bkMsg").textContent="That doesn't look like a PRE.COMPILE backup."}return}
+ if(t.id==="clr"){$("clrAsk").hidden=false;return}if(t.id==="clrNo"){$("clrAsk").hidden=true;return}
+ if(t.id==="clrYes"){H=[];saveH();renderRecord()}});
+$("appVer").textContent="v"+APP_VER+" · "+APP_DATE;$("logoVer").textContent="v"+APP_VER;
+addEventListener("hashchange",route);route();renderFx();checkAch(true);
+try{if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent|anthropic/.test(location.hostname))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}
+}
+</script>
+<div id="rmodal" class="sheetm" hidden role="dialog" aria-modal="true" aria-labelledby="rT"><div class="sbox rbox">
+ <p id="rRes" style="font:600 12px Inter,sans-serif;letter-spacing:.18em;margin:0;text-transform:uppercase"></p>
+ <h2 id="rT">How fun was this trio?</h2>
+ <div id="rTrio"></div>
+ <div class="stars" role="group" aria-label="Rating">
+  <button data-star="1" aria-label="1 star">★</button><button data-star="2" aria-label="2 stars">★</button><button data-star="3" aria-label="3 stars">★</button><button data-star="4" aria-label="4 stars">★</button><button data-star="5" aria-label="5 stars">★</button>
+ </div>
+ <button id="rFav" aria-pressed="false"><span class="hrt" aria-hidden="true">♥</span><span class="rfl">Add to favourites</span></button>
+ <div id="rNameRow" hidden><input id="rName" maxlength="40" placeholder="Name this trio (optional)" aria-label="Favourite name"></div>
+ <div class="acts"><button class="pri" id="rSave">Save</button><button class="ghost" id="rSkip">Skip</button></div>
+</div></div>
+<div id="cmodal" class="sheetm" hidden role="dialog" aria-modal="true" aria-labelledby="cmT"><div class="sbox">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="cmT">All combos</h2><button class="ghost" id="cmClose" aria-label="Close">✕</button></div>
+ <p class="hint" id="cmHint" style="margin-top:2px"></p><div id="cmActs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+ <div class="chips" id="cmStyles" style="margin:10px 0"></div><div id="cmList" class="cgrid"></div></div></div>
+<div id="sheet" class="sheetm" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sbox">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="shT"></h2><button class="ghost" id="shClose" aria-label="Close">✕</button></div>
+ <p class="hint" id="shNote" style="margin-top:2px"></p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="shRand" style="border-color:var(--gold);color:var(--gold)"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> Random</button><button id="shReset" class="ghost"></button></div>
+ <input id="shQ" type="search" placeholder="Search protocols" aria-label="Search protocols" style="width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:6px 12px;margin-bottom:10px">
+ <div class="pool" id="shList"></div></div></div>
+</body>
+</html>
