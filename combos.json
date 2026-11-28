@@ -1,6 +1,6 @@
 {
  "version": 2,
- "note": "Suggested trios built from the full card text of all 45 protocols. Edit freely: the app reads this file.",
+ "note": "Suggested trios built from the full card text of all 45 protocols, by several AI models (see each combo's aimodel). Edit freely: the app reads this file.",
  "styles": {
   "aggressive": {
    "label": "Aggressive",
@@ -73,7 +73,8 @@
     "A1",
     "M1",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "overclock",
@@ -88,7 +89,8 @@
    "description": "Greed 1 lets you compile at the end of your turn as well as the start. Each compile fires Momentum 1 (a free face-down card) and Pride 0 (refresh), and Momentum 0 floods every compiled line. Keep Momentum 1 and Pride 0 out of the line you compile.",
    "sets": [
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "double-time",
@@ -103,7 +105,8 @@
    "description": "Speed 0 gives you an extra play, and Speed 1 draws the fuel. Water 1 and Life 0 drop face-down cards into several lines at once, so your totals climb everywhere in a single turn.",
    "sets": [
     "M1"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "no-mercy",
@@ -119,7 +122,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "critical-mass",
@@ -135,7 +139,8 @@
    "sets": [
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "snowball",
@@ -151,7 +156,8 @@
    "sets": [
     "M1",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "mute-button",
@@ -168,7 +174,8 @@
     "A1",
     "A3",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "iron-curtain",
@@ -184,7 +191,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "bunker",
@@ -201,7 +209,8 @@
     "A1",
     "A3",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "lockdown",
@@ -217,7 +226,8 @@
    "sets": [
     "M1",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "deep-freeze",
@@ -234,7 +244,8 @@
     "A3",
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "contagion",
@@ -250,7 +261,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "trojan-gift",
@@ -266,7 +278,8 @@
    "sets": [
     "A1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "brain-drain",
@@ -282,7 +295,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "nightmare",
@@ -298,7 +312,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "iron-crown",
@@ -313,7 +328,8 @@
    "description": "Lust 0 and Nova 2 take Control, and Lust 0 stops the opponent compiling while you hold it. Pride 0 and Pride 4 use Control to shift any card, even theirs, into the line you want.",
    "sets": [
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "power-cycle",
@@ -328,7 +344,8 @@
    "description": "Wrath 4 and Wrath 1 spend Control to make them discard 2 or delete a face-up card. Nova 2 and Envy 1 win it straight back, ready to spend again.",
    "sets": [
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "grand-strategist",
@@ -345,7 +362,8 @@
     "M1",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "slow-poison",
@@ -362,7 +380,8 @@
     "M1",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "cut-down",
@@ -378,7 +397,8 @@
    "sets": [
     "A3",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "hoard",
@@ -395,7 +415,8 @@
     "M1",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "tripwire",
@@ -411,7 +432,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "recycler",
@@ -427,7 +449,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "balancing-act",
@@ -444,7 +467,8 @@
     "M1",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "life-cycle",
@@ -459,7 +483,8 @@
    "description": "Life 0 seeds face-down cards into every line you hold. Light 0 flips one face-up and draws cards equal to its value, while Life 1, Life 2 and Spirit 2 flip more.",
    "sets": [
     "M1"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "refresh-loop",
@@ -475,7 +500,8 @@
    "sets": [
     "A2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "hive-mind",
@@ -492,7 +518,8 @@
     "A2",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "reunion",
@@ -508,7 +535,8 @@
    "sets": [
     "A2",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "swarm",
@@ -524,7 +552,8 @@
    "sets": [
     "A2",
     "M1"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "black-hole",
@@ -540,7 +569,8 @@
    "sets": [
     "A3",
     "M1"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "lights-out",
@@ -556,7 +586,8 @@
    "sets": [
     "A1",
     "M1"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "blackout",
@@ -573,7 +604,8 @@
     "M1",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "fog-bank",
@@ -590,7 +622,8 @@
     "A1",
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "from-the-shadows",
@@ -607,7 +640,8 @@
     "M1",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "overload",
@@ -623,7 +657,8 @@
    "sets": [
     "A1",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "hot-swap",
@@ -639,7 +674,8 @@
    "sets": [
     "M1",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "slipstream",
@@ -655,7 +691,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "tug-of-war",
@@ -672,7 +709,8 @@
     "A3",
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "melting-pot",
@@ -689,7 +727,8 @@
     "A2",
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "open-roads",
@@ -706,7 +745,8 @@
     "A2",
     "A3",
     "M1"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "underdog",
@@ -722,7 +762,8 @@
    "sets": [
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "judo",
@@ -739,7 +780,8 @@
     "A3",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "nothing-to-lose",
@@ -755,7 +797,8 @@
    "sets": [
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "avalanche",
@@ -771,7 +814,8 @@
    "sets": [
     "M1",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "identity-theft",
@@ -788,7 +832,8 @@
     "A1",
     "A2",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "loaded-dice",
@@ -803,7 +848,8 @@
    "description": "Clarity 1 shows you your top card, so you know what Luck 2 will draw off it. Corruption 1 puts their returned card on top of their deck, so you know exactly which protocol to name for Luck 3.",
    "sets": [
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "jackpot",
@@ -820,7 +866,8 @@
     "A1",
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "love-hate",
@@ -836,7 +883,8 @@
    "sets": [
     "A1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "deadly-sins",
@@ -851,7 +899,8 @@
    "description": "Greed 1 compiles a second line at the end of your turn, and Pride 0 refreshes after each compile. Wrath 0 makes the biggest cards in its line count for nothing.",
    "sets": [
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "sin-spiral",
@@ -866,7 +915,8 @@
    "description": "Gluttony 2 draws as many cards as you hold and Envy 2 as many as they hold. Lust 0 grabs Control and stops them compiling while you dig.",
    "sets": [
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "copycat",
@@ -883,7 +933,8 @@
     "A2",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "patchwork",
@@ -900,7 +951,8 @@
     "A2",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "dead-air",
@@ -917,7 +969,8 @@
     "A3",
     "M2",
     "M3"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "first-boot",
@@ -932,7 +985,8 @@
    "description": "Speed 1 and Light 0 keep your hand full, and Speed 0 gives an extra play. Death's cards delete in simple, clear ways, so you see the board change right away.",
    "sets": [
     "M1"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "elements",
@@ -948,7 +1002,8 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
   },
   {
    "id": "steady-mind",
@@ -964,7 +1019,264 @@
    "sets": [
     "M1",
     "M2"
-   ]
+   ],
+   "aimodel": "Claude Opus 5.5"
+  },
+  {
+   "id": "overflow",
+   "name": "Overflow",
+   "style": "engine",
+   "protocols": [
+    "Speed",
+    "Gluttony",
+    "Clarity"
+   ],
+   "flavor": "Draw past five and get paid for clearing cache.",
+   "description": "Keep Speed 1 active and use Gluttony 2 or Clarity 1 to draw past five cards. When you clear cache, Speed 1 draws a card, Gluttony 0 plays the top card of your deck face-down, and Gluttony 1 deletes a card if its command is active. Gluttony 1 also triggers when your opponent clears cache. Clarity 0 turns a full hand into extra value in its line.",
+   "sets": [
+    "M1",
+    "M2",
+    "M3"
+   ],
+   "aimodel": "GPT-6 (Codex)"
+  },
+  {
+   "id": "one-open-door",
+   "name": "One Open Door",
+   "style": "defensive",
+   "protocols": [
+    "Psychic",
+    "Metal",
+    "Plague"
+   ],
+   "flavor": "Give the opponent just one line to play into.",
+   "description": "Keep Plague 0 and Metal 2 active in different lines, then play Psychic 1. Plague 0 blocks opposing plays in its line, and Metal 2 bans opposing face-down plays in its line. While Psychic 1 forces the opponent to play face-down, only the third line is open to their card plays. Use that window to build a lead in one of the restricted lines.",
+   "sets": [
+    "M1"
+   ],
+   "aimodel": "GPT-6 (Codex)"
+  },
+  {
+   "id": "return-to-sender",
+   "name": "Return to Sender",
+   "style": "control",
+   "protocols": [
+    "Corruption",
+    "Flexible",
+    "Psychic"
+   ],
+   "flavor": "Pull a card off the board and make them draw it again.",
+   "description": "Play Corruption 1, then keep its bottom command active. Use Flexible 0 to return an opposing card and put it face-down on top of their deck. Psychic 4 can do the same at the end of your turn before flipping itself. Aim for a card whose removal changes a line lead and whose return to the deck delays a fresh draw.",
+   "sets": [
+    "A3",
+    "M1",
+    "M2"
+   ],
+   "aimodel": "GPT-6 (Codex)"
+  },
+  {
+   "id": "special-delivery",
+   "name": "Special Delivery",
+   "style": "tempo",
+   "protocols": [
+    "Sloth",
+    "Mirror",
+    "Greed"
+   ],
+   "flavor": "Build the points here. Compile over there.",
+   "description": "Cover Sloth 0 with another face-up Sloth card to give its line +5. When that stack is strong enough, play Mirror 2 to swap it with one of your other stacks. Keep Greed 1 uncovered in the third line. At End it can compile the destination if you now have at least 10 there and lead your opponent.",
+   "sets": [
+    "M2",
+    "M3"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "seven-in-hiding",
+   "name": "Seven in Hiding",
+   "style": "stealth",
+   "protocols": [
+    "Time",
+    "Light",
+    "Rigid"
+   ],
+   "flavor": "Bury a seven where you need it. Turn it up and draw seven.",
+   "description": "With Rigid 7 in your trash, use Time 3 to play it face-down in another line. Keep it uncovered until you play Light 0 in a different line. Flip the hidden seven with Light 0 to bring seven value online and draw seven cards. Pick a line where that jump can put you ahead.",
+   "sets": [
+    "A3",
+    "M1",
+    "M2"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "undertow",
+   "name": "Undertow",
+   "style": "control",
+   "protocols": [
+    "Darkness",
+    "Psychic",
+    "Water"
+   ],
+   "flavor": "Wash away their twos while your hidden cards stay put.",
+   "description": "Build face-down cards over Darkness 2 so each is worth 4. Psychic 1 forces opposing plays face-down while active. If the opponent contests your Darkness line with ordinary face-down twos, play Water 3 and choose that line. It returns every card worth 2 there, while your face-down fours stay. Darkness 2 itself comes back to your hand, so the surviving face-down cards go back to 2 each.",
+   "sets": [
+    "M1"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "off-switch",
+   "name": "Off Switch",
+   "style": "defensive",
+   "protocols": [
+    "Inert",
+    "Ice",
+    "Rigid"
+   ],
+   "flavor": "Keep the big number and switch off its drawback.",
+   "description": "Play Inert 0, then use Ice 2 to shift it into the line you want to protect. Beside Rigid 7 it switches off the top command that gives the opponent a draw or a play at End. Beside Ice 6 it switches off the top command that can stop you drawing. Pick the line whose drawback would hurt most this turn.",
+   "sets": [
+    "A3",
+    "M2"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "small-claims",
+   "name": "Small Claims",
+   "style": "comeback",
+   "protocols": [
+    "Wrath",
+    "Gravity",
+    "Overwhelm"
+   ],
+   "flavor": "Let their biggest card win a contest worth zero.",
+   "description": "If an opposing high card is exposed in the Gravity line, use Gravity 1 to shift it into the Wrath 0 line. Cards tied for highest value there contribute nothing. Overwhelm 2 adds a face-down card to each of your lines at End while its top command is active. As long as a bigger card is present, those twos still count and can take the lead.",
+   "sets": [
+    "M1",
+    "M3"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "panic-button",
+   "name": "Panic Button",
+   "style": "control",
+   "protocols": [
+    "Flexible",
+    "Fear",
+    "War"
+   ],
+   "flavor": "Make one hand reset trigger two different reactions.",
+   "description": "Use Flexible 1 to shift War 0 to the Flexible line, then play War 3 in the War line. When the opponent has at least two cards, play Fear 1. They discard their hand and draw one fewer than they discarded. War 3 can give you a face-down play on the discard, and War 0 can delete a card on the draw. Either War card also works on its own.",
+   "sets": [
+    "A3",
+    "M2"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "second-reaping",
+   "name": "Second Reaping",
+   "style": "aggressive",
+   "protocols": [
+    "Death",
+    "Speed",
+    "Water"
+   ],
+   "flavor": "One Death card can clear the other lines twice.",
+   "description": "Play Death 0 when the other two lines contain cards worth deleting. On a later play, cover it with one of your cards. Water 4 can return that covering card to your hand, or Speed 3 can shift it to another line. As soon as Death 0 is uncovered, its middle command fires again. Check both other lines before you expose it.",
+   "sets": [
+    "M1"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "head-start",
+   "name": "Head Start",
+   "style": "aggressive",
+   "protocols": [
+    "Water",
+    "Lust",
+    "Greed"
+   ],
+   "flavor": "A two-point lead can be enough to compile this turn.",
+   "description": "Use Water 1 to seed the Lust line with a face-down card. If that puts you ahead, leave Greed 1 uncovered in its own line and play Lust 0. It adds 10 to both players' totals in its line. A 2–0 lead becomes 12–10, so Greed 1 can compile the Lust line at End before the opponent gets a normal turn.",
+   "sets": [
+    "M1",
+    "M3"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "mutual-reset",
+   "name": "Mutual Reset",
+   "style": "comeback",
+   "protocols": [
+    "Peace",
+    "War",
+    "Courage"
+   ],
+   "flavor": "Empty both hands, then share in the opponent's refill.",
+   "description": "When their hand is much bigger than yours, play Peace 1 to empty both. Keep it uncovered to draw one at End if you are still empty. With War 1 uncovered elsewhere, you also refresh after the opponent refreshes, and can discard any number first. If you start your own turn empty, Courage 0 can draw you a card.",
+   "sets": [
+    "M2"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "find-the-fifth",
+   "name": "Find the Fifth",
+   "style": "engine",
+   "protocols": [
+    "Unity",
+    "Clarity",
+    "Time"
+   ],
+   "flavor": "Put four Unity cards on the board and search for the fifth.",
+   "description": "Build toward four face-up Unity cards in the field. Time 0 can play a missing piece from your trash. If Unity 1 is still in your deck, play Clarity 2 to find it and play it face-up in the Unity line. It counts itself as the fifth card, flips the Unity protocol to compiled, and deletes the cards in that line.",
+   "sets": [
+    "A2",
+    "M2"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "dinner-theater",
+   "name": "Dinner Theater",
+   "style": "engine",
+   "protocols": [
+    "Gluttony",
+    "Spirit",
+    "Hate"
+   ],
+   "flavor": "Feed one card to Gluttony and draw an encore.",
+   "description": "Play Gluttony 3 and leave Hate 3 face-up in another line. With Spirit 1 active, cover Gluttony 3 with a face-up card from any protocol whose middle command you want now. At End, Gluttony 3 deletes the card covering it. If that exposes Gluttony 3 again, it draws two, and Hate 3 draws one for the deletion.",
+   "sets": [
+    "A1",
+    "M1",
+    "M3"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
+  },
+  {
+   "id": "welcome-mat",
+   "name": "Welcome Mat",
+   "style": "stealth",
+   "protocols": [
+    "Mirror",
+    "Rigid",
+    "Overwhelm"
+   ],
+   "flavor": "Their new cards give yours a place to land.",
+   "description": "Play Overwhelm 2 to make the opponent add a face-down card in each line. Keep Mirror 0 face-up. Each opposing card in its line adds one to your total there. If Rigid 1 is uncovered at End, play a card from hand face-down in each other line where their uncovered card is face-down. Save enough cards in hand to supply those plays.",
+   "sets": [
+    "A3",
+    "M2",
+    "M3"
+   ],
+   "aimodel": "gpt-6.2-astra (Codex)"
   }
  ]
 }

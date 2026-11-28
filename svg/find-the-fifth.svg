@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <title>Find the Fifth</title>
+  <rect x="3" y="3" width="3" height="3" rx=".5"/>
+  <rect x="9" y="3" width="3" height="3" rx=".5"/>
+  <rect x="3" y="9" width="3" height="3" rx=".5"/>
+  <rect x="9" y="9" width="3" height="3" rx=".5"/>
+  <circle cx="16.4" cy="16.4" r="4"/>
+  <path d="m19.4 19.4 2 2m-6.5-5h3m-1.5-1.5v3"/>
+</svg>
