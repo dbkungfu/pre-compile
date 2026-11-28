@@ -6,7 +6,7 @@ Pick an official solo scenario, lock in a trio for you and the BOT, then play th
 
 ![PRE.COMPILE draft screen](docs/hero.jpg)
 
-**Version 2.3.1** · created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · single-file web app · works offline once added to your home screen
+**Version 2.3.4** · created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · single-file web app · works offline once added to your home screen
 
 ---
 
@@ -110,7 +110,7 @@ If you'd like to install it as an app or use it offline on your phone, use the o
 
 ### 3. Keep your records safe
 
-- In Chrome or Edge, go to **Record › Link save folder** and pick a folder, such as Documents. Your records then save to `precompile-records.json` there.
+- Records save in your browser automatically. In Chrome or Edge you can also link a save folder (optional) under **Record**, so a backup file is kept in a folder such as Documents.
 - In other browsers, use **Record › Export file** now and then.
 
 Records from your phone don't appear on your computer automatically. Use **Export file** on one and **Restore from file** on the other (see [Your data](#your-data)).
@@ -145,7 +145,7 @@ Nothing is sent anywhere. Match history, favourites, achievements and settings s
 
 | Browser | Where records are kept |
 |---|---|
-| Android (Chrome, Samsung Internet), desktop Chrome/Edge | In `precompile-records.json` in a folder you choose, and in the browser |
+| Android (Chrome, Samsung Internet), desktop Chrome/Edge | In the browser, plus an optional `precompile-records.json` in a folder you choose |
 | iPhone: **Chrome** (recommended) | In the browser only, so export a backup now and then |
 | iPhone: **Safari** | ⚠ Records may not be kept between visits (see below) |
 | Firefox, Safari on Mac | In the browser only, so export a backup now and then |
@@ -156,13 +156,15 @@ Nothing is sent anywhere. Match history, favourites, achievements and settings s
 
 Each copy of the app keeps its own records. Your phone and computer don't share data, and neither do the GitHub Pages site, the Netlify site, or `index.html` opened from a folder.
 
-### Save folder (Android and desktop)
+### Save folder (optional, Android and desktop)
 
-1. Open **Record** and tap **Link save folder**.
-2. Choose a folder, such as **Documents** or **Download**, and allow access.
-3. PRE.COMPILE now saves `precompile-records.json` there after every result, rating, favourite or achievement, and loads it when the app starts.
+Your records always save in the browser, and the Record page works without a folder. On Android (Chrome, Samsung Internet) and desktop Chrome/Edge, you can also link a save folder for extra safety:
 
-The Record page stays locked until a folder is linked. Matches you play before that are kept, and they're added to the file when you link one. If the browser asks for permission again on a later launch, tap **Reconnect folder**. A gold dot on the Record tab means it's needed. Use **Change folder** or **Unlink** under **Record › Save & backup**.
+- **Safe if browser data is cleared:** your records live in a real file, so clearing history or cookies won't wipe them.
+- **Easy to move:** copy `precompile-records.json` to another phone or computer and restore it there.
+- **Automatic:** it saves after every match and loads when you open the app, so there's nothing to export.
+
+To link one, open **Record** and tap **Link folder** on the tip at the top, or use **Record › Save & backup › Link save folder**. Choose a folder such as **Documents** or **Download**, and allow access. If the browser asks for permission again on a later launch, tap **Reconnect**. A gold dot on the Record tab means it's needed. Use **Change folder** or **Unlink** under **Save & backup**. Tap ✕ on the tip if you don't want a folder.
 
 ### Back up
 
