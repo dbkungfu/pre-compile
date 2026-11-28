@@ -86,22 +86,70 @@ Every combo was checked against the full card text of all 270 cards: each card i
 | `bg.jpg`, icons, `site.webmanifest` | Background image and home-screen icons. |
 | `docs/` | Images and animations for this README. |
 
-## Deploy to Netlify
+## Deploy
+
+### Option 1: GitHub Pages (recommended)
+
+The app files sit at the root of this repo, so GitHub can host them as they are.
+
+1. Push the latest files to GitHub.
+2. In the repo, open **Settings › Pages**.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+4. Choose the **main** branch and the **/ (root)** folder, then tap **Save**.
+5. After a minute or two the site is live at **https://dbkungfu.github.io/pre-compile/**. The link also shows at the top of the Pages settings.
+
+Every push to `main` updates the site automatically. If your phone still shows the old version, close the app and open it again; the offline cache refreshes when the version number changes.
+
+### Option 2: Netlify Drop
 
 1. Go to https://app.netlify.com/drop.
 2. Drag this folder onto the page.
 3. To update the site later, open it in Netlify, go to **Deploys**, and drag the folder in again.
 
-On your phone, open the site and use **Add to Home Screen** to install it so it works offline.
+### Install on your phone
+
+Open the site and use **Add to Home Screen**: on iPhone it's in Safari's Share menu, on Android in the browser menu. The app then opens full screen and works offline.
 
 ## Your data
 
-Nothing is sent anywhere. Where your records live depends on your browser:
+Nothing is sent anywhere. Match history, favourites, achievements and settings stay on your device.
 
-- **Android (Chrome, Samsung) and desktop Chrome/Edge:** open **Record** and tap **Link save folder**. PRE.COMPILE saves `precompile-records.json` to that folder after every match, and reads it on the next launch. If the browser asks again, tap **Reconnect folder**. Until a folder is linked, the Record page stays locked, but your matches are kept and are added to the file when you link one.
-- **iPhone and other browsers:** these can't link a folder, so records are saved in the browser. Use **Record › Export file** now and then (on iPhone: Share › Save to Files). After 5 new matches, the Record page reminds you.
+| Browser | Where records are kept |
+|---|---|
+| Android (Chrome, Samsung Internet), desktop Chrome/Edge | In `precompile-records.json` in a folder you choose, and in the browser |
+| iPhone (any browser), Firefox, Safari on Mac | In the browser only, so export a backup now and then |
 
-To move to another device, use **Export file** on the old one. On the new one, tap **Restore from file** and choose that file. The export uses the same format as the save-folder file, so you can restore from either. Older backups work too.
+Each copy of the app keeps its own records. Your phone and computer don't share data, and neither do the GitHub Pages site, the Netlify site, or `index.html` opened from a folder.
+
+### Save folder (Android and desktop)
+
+1. Open **Record** and tap **Link save folder**.
+2. Choose a folder, such as **Documents** or **Download**, and allow access.
+3. PRE.COMPILE now saves `precompile-records.json` there after every result, rating, favourite or achievement, and loads it when the app starts.
+
+The Record page stays locked until a folder is linked. Matches you play before that are kept, and they're added to the file when you link one. If the browser asks for permission again on a later launch, tap **Reconnect folder**. A gold dot on the Record tab means it's needed. Use **Change folder** or **Unlink** under **Record › Save & backup**.
+
+### Back up
+
+Go to **Record › Save & backup** and tap **Export file**. This saves `precompile-records-YYYY-MM-DD.json`:
+
+- **iPhone:** the share sheet opens. Choose **Save to Files** and pick a folder such as iCloud Drive.
+- **Android:** the share sheet opens. Save it to My Files or Drive, or send it to yourself.
+- **Desktop:** the file downloads.
+
+On iPhone and other browsers without a save folder, a reminder appears on the Record page after 5 new matches without a backup. **Copy as text** copies the same backup as text, for when a file isn't possible.
+
+### Restore or move to a new device
+
+1. On the new device, open PRE.COMPILE and go to **Record**. On Android or desktop before a folder is linked, use the button on the Record screen.
+2. Tap **Restore from file**. Your phone's file picker opens.
+3. Choose your backup file or a `precompile-records.json` from a save folder.
+
+Restoring **merges**; it doesn't overwrite. New matches are added, matches you already have are skipped, favourites are combined, and achievements are kept. Backups from older versions of the app work too. On Android or desktop, link a save folder afterwards so the restored records are saved to a file as well.
+
+### Start over
+
+**Record › Match history › Clear history**, then **Delete**, erases every match, along with your stats, campaign stars and achievements. Favourites are kept. This can't be undone, so tap **Export file** first if you might want them back.
 
 ---
 
