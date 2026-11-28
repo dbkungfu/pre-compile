@@ -977,7 +977,7 @@ button.cc.blk:hover{transform:none}
 .fsst.ok{border-left-color:var(--ok)}.fsst.ok .ic{color:var(--ok)}
 .fsst .ic{width:20px;height:20px;flex:none;color:var(--mut)}
 .fsst b{display:block;font-weight:600;font-size:14px}.fsst small{display:block;color:#9fb0c0;font-size:12px}
-.bkwarn{margin:8px 0 0;padding:8px 10px;font-size:13px;color:#1a0f00;background:linear-gradient(135deg,#FFE27A,#FFB21F);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.bkwarn a{color:#1a0f00;text-decoration:underline}.bkwarn{margin:8px 0 0;padding:8px 10px;font-size:13px;color:#1a0f00;background:linear-gradient(135deg,#FFE27A,#FFB21F);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .fsgate{text-align:center;padding:28px 20px;max-width:560px;margin:0 auto}
 .fsgate h2{margin:12px 0 6px;font:600 22px Tektur,sans-serif}
 .fsgate p{color:#c9d2dc;font-size:14px;line-height:1.55;margin:0 auto;max-width:440px}
@@ -1137,7 +1137,7 @@ const PLAY={up:["faceup","Face up","In its matching line"],low:["facedown","Face
 const CTRL={none:["prevent","No effect","Nothing happens"],draw:["draw","Draw","BOT adds its top deck card to its queue"],steal:["discard","Steal","BOT adds your top deck card to its queue"],rearrange:["control","Rearrange","You rearrange your or the BOT's protocols"]};
 const SMODE={regular:["Regular","BOT cards have no commands, only values"],advanced:["Advanced","BOT cards use their commands"]};
 const DIFF={easy:{s:1,c:.3,d:0,n:2.5,l:"Easy"},normal:{s:1,c:1,d:.6,n:1.2,l:"Normal"},hard:{s:1,c:1.3,d:1.1,n:.3,l:"Hard"}};
-const APP_VER="2.3.2",APP_DATE="28 Nov 2026";
+const APP_VER="2.3.3",APP_DATE="28 Nov 2026";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byName=n=>P.find(p=>p.name===n);
@@ -1502,7 +1502,7 @@ function renderRecord(){$("fsAsk")&&$("fsAsk").remove();if(FS_OK&&fsState!=="lin
    <div class="delask" data-ask="${h.id}" hidden>Delete this match? <button data-delyes="${h.id}" style="color:var(--bot);border-color:var(--bot)">Delete</button> <button class="ghost" data-delno="${h.id}">Cancel</button></div></div>`).join("")}</div></div>${backupHTML()}`}
 function backupHTML(){const lk=fsState==="linked",nb=bkCount();return`<div class="panel backup" style="margin-top:14px"><h2><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Save &amp; backup</h2>
  ${FS_OK?(lk?`<div class="fsst ok"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span><b>Saving to folder${fsDir&&fsDir.name?" · "+esc(fsDir.name):""}</b><small>${esc(FN)} · ${fsLast?"last saved "+new Date(fsLast).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"ready"}</small></span></div>`:`<div class="fsst"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span><b>No save folder linked</b><small>Link a folder on this device to keep your records in a file.</small></span></div>`)
- :`<div class="fsst"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span><b>Saved in this browser</b><small>This browser can't link a folder. Export a backup file now and then.</small></span></div>${nb>=5?`<p class="bkwarn">⚠ ${nb} matches since your last backup. Export now to keep them safe.</p>`:""}`}
+ :`<div class="fsst"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span><b>Saved in this browser</b><small>This browser can't link a folder. Export a backup file now and then.</small></span></div>${storeWarn()}${nb>=5?`<p class="bkwarn">⚠ ${nb} matches since your last backup. Export now to keep them safe.</p>`:""}`}
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${FS_OK?`<button id="fsLink"${lk?' class="ghost"':' class="pri"'}>${lk?"Change folder":"Link save folder"}</button>${lk?`<button id="fsUnlink" class="ghost">Unlink</button>`:""}`:""}<button id="bkExp">Export file</button><button id="bkImp">Restore from file</button><button id="bkCopy" class="ghost">Copy as text</button></div>
  <p class="hint" id="bkMsg" role="status"></p><div id="bkBox" hidden><textarea id="bkTxt" aria-label="Backup text" readonly></textarea></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>`}
 
@@ -1649,6 +1649,16 @@ function renderFsChip(){const tab=document.querySelector('.tabs a[href="#record"
 {const _set=store.set;store.set=(k,v)=>{_set.call(store,k,v);if(k==="cdb-hist"||k==="cdb-favs"||k==="cdb-ach")fsQueue()}}
 if(!$("v-record").hidden)renderRecord();
 (async()=>{if(!FS_OK)return;const dir=await idb("get","dir");if(!dir)return;fsDir=dir;try{const p=await dir.queryPermission({mode:"readwrite"});if(p==="granted"){await fsUse(dir)}else{fsState="needperm";renderFsChip();if(!$("v-record").hidden)renderRecord()}}catch(e){fsState="needperm";renderFsChip()}})();
+
+/* storage health (iPhone Safari etc.) */
+var STORE_OK=(()=>{try{localStorage.setItem("cdb-probe","1");return localStorage.getItem("cdb-probe")==="1"}catch(e){return false}})();
+var IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+var STANDALONE=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+function storeWarn(){const site="https://dbkungfu.github.io/pre-compile/";
+ if(!STORE_OK)return`<p class="bkwarn">⚠ This browser is blocking storage, so records can't be kept. Turn off Private Browsing, and in Settings › Safari make sure <b>Block All Cookies</b> is off.</p>`;
+ if(IN_FRAME)return`<p class="bkwarn">⚠ You're using PRE.COMPILE inside another app or page. Safari may wipe records here each time. Open the full site instead: <a href="${site}" target="_blank" rel="noopener">${site.replace("https://","")}</a></p>`;
+ return`<p class="hint" style="margin-top:8px">${STANDALONE?"Opened from your Home Screen. Records here are separate from the same site opened in a Safari tab, so always use the Home Screen icon.":"Opened in a browser tab. If you add PRE.COMPILE to your Home Screen, that copy keeps its own separate records, so pick one and stick with it."}</p>`}
 }
 
 

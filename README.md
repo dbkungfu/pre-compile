@@ -86,6 +86,35 @@ Every combo was checked against the full card text of all 270 cards: each card i
 | `bg.jpg`, icons, `site.webmanifest` | Background image and home-screen icons. |
 | `docs/` | Images and animations for this README. |
 
+## Run it on your computer
+
+You don't need to install anything to use PRE.COMPILE on a desktop or laptop.
+
+### 1. Download it
+
+1. Open https://github.com/dbkungfu/pre-compile.
+2. Click the green **Code** button, then **Download ZIP**.
+3. Unzip it: right-click the file and choose **Extract All** on Windows, or double-click it on a Mac. You get a folder called `pre-compile-main`. Move it anywhere you like, such as Documents.
+
+To get a newer version later, download the ZIP again and replace the folder. Your records aren't stored in the folder, so they're safe.
+
+### 2. Open it
+
+Double-click **`index.html`** in the folder. PRE.COMPILE opens in your web browser and is ready to play.
+
+- **Chrome** or **Edge** works best, because they can also save your records to a folder.
+- Tip: bookmark the page so you can open it again in one click.
+- Use the same browser each time. Each browser keeps its own records.
+
+If you'd like to install it as an app or use it offline on your phone, use the online version at https://dbkungfu.github.io/pre-compile/ instead.
+
+### 3. Keep your records safe
+
+- In Chrome or Edge, go to **Record › Link save folder** and pick a folder, such as Documents. Your records then save to `precompile-records.json` there.
+- In other browsers, use **Record › Export file** now and then.
+
+Records from your phone don't appear on your computer automatically. Use **Export file** on one and **Restore from file** on the other (see [Your data](#your-data)).
+
 ## Deploy
 
 ### Option 1: GitHub Pages (recommended)
