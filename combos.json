@@ -1,896 +1,970 @@
 {
-  "version": 1,
-  "note": "Suggested trios based on each protocol's card keywords. Edit freely: the app reads this file.",
-  "styles": {
-    "aggressive": {
-      "label": "Aggressive",
-      "color": "#FF5C74",
-      "icon": "target",
-      "about": "Hit hard and race to compile."
-    },
-    "defensive": {
-      "label": "Defensive",
-      "color": "#60A5FA",
-      "icon": "prevent",
-      "about": "Protect your lines and outlast the BOT."
-    },
-    "control": {
-      "label": "Control",
-      "color": "#C084FC",
-      "icon": "control",
-      "about": "Bend the board and your opponent's hand to your will."
-    },
-    "engine": {
-      "label": "Engine",
-      "color": "#34D399",
-      "icon": "refresh",
-      "about": "Build card advantage, then cash it in."
-    },
-    "stealth": {
-      "label": "Stealth",
-      "color": "#94A3B8",
-      "icon": "facedown",
-      "about": "Win from face-down plays and hidden information."
-    },
-    "tempo": {
-      "label": "Tempo",
-      "color": "#FACC15",
-      "icon": "shift",
-      "about": "Stay flexible and move faster than the BOT."
-    },
-    "comeback": {
-      "label": "Comeback",
-      "color": "#FB923C",
-      "icon": "return",
-      "about": "Strongest when you're behind."
-    },
-    "fun": {
-      "label": "Fun",
-      "color": "#F472B6",
-      "icon": "dice",
-      "about": "Swingy, surprising and great for a laugh."
-    },
-    "beginner": {
-      "label": "Beginner",
-      "color": "#3CE6D6",
-      "icon": "pick",
-      "about": "Simple, forgiving trios to learn the game."
-    },
-    "fan": {
-      "label": "Fan pick",
-      "color": "#A78BFA",
-      "icon": "spark",
-      "about": "Inspired by fan advice on BoardGameGeek."
-    }
+ "version": 2,
+ "note": "Suggested trios built from the full card text of all 45 protocols. Edit freely: the app reads this file.",
+ "styles": {
+  "aggressive": {
+   "label": "Aggressive",
+   "color": "#FF5C74",
+   "icon": "target",
+   "about": "Hit hard and race to compile."
   },
-  "combos": [
-    {
-      "id": "scorched-earth",
-      "name": "Scorched Earth",
-      "style": "aggressive",
-      "protocols": [
-        "Hate",
-        "Death",
-        "Speed"
-      ],
-      "sets": [
-        "A1",
-        "M1"
-      ],
-      "description": "Burn the whole board down, then rebuild faster than anyone else. Hate and Death clear the field while Speed refills your hand."
-    },
-    {
-      "id": "firestorm",
-      "name": "Firestorm",
-      "style": "aggressive",
-      "protocols": [
-        "Fire",
-        "Speed",
-        "Death"
-      ],
-      "sets": [
-        "M1"
-      ],
-      "description": "Speed's draw pays for Fire's discard costs, so you can throw cards at every problem while Death picks off the BOT's best threats."
-    },
-    {
-      "id": "vengeful-purge",
-      "name": "Vengeful Purge",
-      "style": "aggressive",
-      "protocols": [
-        "Wrath",
-        "Death",
-        "Hate"
-      ],
-      "sets": [
-        "A1",
-        "M1",
-        "M3"
-      ],
-      "description": "Three flavours of delete. Nothing the BOT builds survives for long, but watch out for hitting your own stacks."
-    },
-    {
-      "id": "blitz-compile",
-      "name": "Blitz Compile",
-      "style": "aggressive",
-      "protocols": [
-        "Speed",
-        "Diversity",
-        "Momentum"
-      ],
-      "sets": [
-        "A2",
-        "M1",
-        "M3"
-      ],
-      "description": "Extra plays push lines to 10, Diversity rewards compiling, and Momentum draws you back up after every compile."
-    },
-    {
-      "id": "critical-mass",
-      "name": "Critical Mass",
-      "style": "aggressive",
-      "protocols": [
-        "Nova",
-        "Overwhelm",
-        "Smoke"
-      ],
-      "sets": [
-        "M2",
-        "M3"
-      ],
-      "description": "Cheap face-down plays stack lines sky-high and Nova turns stack size into power. Spectacular when it goes off."
-    },
-    {
-      "id": "war-machine",
-      "name": "War Machine",
-      "style": "aggressive",
-      "protocols": [
-        "War",
-        "Fire",
-        "Plague"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Forced discards from Plague feed War's reactions while Fire turns your own discards into damage."
-    },
-    {
-      "id": "snowball",
-      "name": "Snowball",
-      "style": "aggressive",
-      "protocols": [
-        "Pride",
-        "Momentum",
-        "Speed"
-      ],
-      "sets": [
-        "M1",
-        "M3"
-      ],
-      "description": "Get ahead early with Speed, then let Pride and Momentum keep the lead rolling downhill."
-    },
-    {
-      "id": "iron-wall",
-      "name": "Iron Wall",
-      "style": "defensive",
-      "protocols": [
-        "Metal",
-        "Ice",
-        "Gravity"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Prevent effects shut the BOT's tricks down while Gravity drags your cards into the line you want to win. Note: a BGG fan ranking puts Metal last, as it needs most of its cards in play to work."
-    },
-    {
-      "id": "deep-freeze",
-      "name": "Deep Freeze",
-      "style": "defensive",
-      "protocols": [
-        "Metal",
-        "Ice",
-        "Rigid"
-      ],
-      "sets": [
-        "A3",
-        "M1",
-        "M2"
-      ],
-      "description": "Triple lockdown. Very little moves on the board unless you say so. Slow, but brutally hard to crack. Note: a BGG fan ranking puts Metal last, as it needs most of its cards in play to work."
-    },
-    {
-      "id": "bunker",
-      "name": "Bunker",
-      "style": "defensive",
-      "protocols": [
-        "Rigid",
-        "Smoke",
-        "Apathy"
-      ],
-      "sets": [
-        "A1",
-        "A3",
-        "M2"
-      ],
-      "description": "A fortress of face-down cards: Smoke hides them, Apathy powers them up and Rigid stops anyone flipping them."
-    },
-    {
-      "id": "safe-harbour",
-      "name": "Safe Harbour",
-      "style": "defensive",
-      "protocols": [
-        "Water",
-        "Metal",
-        "Clarity"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Return threatened cards to hand, prevent the rest, and use Clarity's reveals to see trouble coming. Note: a BGG fan ranking puts Metal last, as it needs most of its cards in play to work."
-    },
-    {
-      "id": "blackout",
-      "name": "Blackout",
-      "style": "defensive",
-      "protocols": [
-        "Inert",
-        "Rigid",
-        "Smoke"
-      ],
-      "sets": [
-        "A3",
-        "M2"
-      ],
-      "description": "Inert negates face-up effects on both sides, so this trio plays face-down to dodge its own shutdown."
-    },
-    {
-      "id": "slow-burn",
-      "name": "Slow Burn",
-      "style": "defensive",
-      "protocols": [
-        "Sloth",
-        "Peace",
-        "Time"
-      ],
-      "sets": [
-        "M2",
-        "M3"
-      ],
-      "description": "Grind the game down to a crawl. Mutual discards and recycling from the trash reward patience."
-    },
-    {
-      "id": "puppet-master",
-      "name": "Puppet Master",
-      "style": "control",
-      "protocols": [
-        "Lust",
-        "Greed",
-        "Plague"
-      ],
-      "sets": [
-        "M1",
-        "M3"
-      ],
-      "description": "Force the BOT's plays, repeat your best effects and strip its hand. Many moving parts, huge payoff."
-    },
-    {
-      "id": "mind-games",
-      "name": "Mind Games",
-      "style": "control",
-      "protocols": [
-        "Love",
-        "Psychic",
-        "Clarity"
-      ],
-      "sets": [
-        "A1",
-        "M1",
-        "M2"
-      ],
-      "description": "See their hand before you trade with it. Every Love swap becomes a smart one."
-    },
-    {
-      "id": "grand-strategist",
-      "name": "Grand Strategist",
-      "style": "control",
-      "protocols": [
-        "Chaos",
-        "Psychic",
-        "Gravity"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Rearrange, manipulate and shift until the board looks exactly how you want it."
-    },
-    {
-      "id": "hand-attack",
-      "name": "Hand Attack",
-      "style": "control",
-      "protocols": [
-        "Plague",
-        "Peace",
-        "War"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Keep the BOT's hand empty and punish every discard. Time your mutual discards for when you're stocked up."
-    },
-    {
-      "id": "total-exchange",
-      "name": "Total Exchange",
-      "style": "control",
-      "protocols": [
-        "Assimilation",
-        "Fulcrum",
-        "Love"
-      ],
-      "sets": [
-        "A1",
-        "A2",
-        "M3"
-      ],
-      "description": "Exchange, swap and give-and-take until your opponent's hand is effectively yours."
-    },
-    {
-      "id": "tug-of-war",
-      "name": "Tug of War",
-      "style": "control",
-      "protocols": [
-        "Lust",
-        "Gravity",
-        "Darkness"
-      ],
-      "sets": [
-        "M1",
-        "M3"
-      ],
-      "description": "Lust grabs Control while Gravity and Darkness yank cards between lines. The board bends your way."
-    },
-    {
-      "id": "compile-chain",
-      "name": "Compile Chain",
-      "style": "control",
-      "protocols": [
-        "Unity",
-        "Momentum",
-        "Pride"
-      ],
-      "sets": [
-        "A2",
-        "M3"
-      ],
-      "description": "Unity links your lanes into one machine, Momentum refuels after each compile and Pride keeps you ahead."
-    },
-    {
-      "id": "hand-engine",
-      "name": "Hand Engine",
-      "style": "engine",
-      "protocols": [
-        "Gluttony",
-        "Fulcrum",
-        "Clarity"
-      ],
-      "sets": [
-        "M2",
-        "M3"
-      ],
-      "description": "Draw far past your limit, clear your cache for free and turn a huge hand into Fulcrum power."
-    },
-    {
-      "id": "recycler",
-      "name": "Recycler",
-      "style": "engine",
-      "protocols": [
-        "Time",
-        "Fire",
-        "Clarity"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Discard for value, pull it back from the trash with Time, and keep drawing with Clarity. Nothing is ever wasted."
-    },
-    {
-      "id": "echo-chamber",
-      "name": "Echo Chamber",
-      "style": "engine",
-      "protocols": [
-        "Greed",
-        "Mirror",
-        "Fire"
-      ],
-      "sets": [
-        "M1",
-        "M2",
-        "M3"
-      ],
-      "description": "Repeat effects twice over. Every strong Fire card hits again and again."
-    },
-    {
-      "id": "bottomless",
-      "name": "Bottomless Deck",
-      "style": "engine",
-      "protocols": [
-        "Speed",
-        "Clarity",
-        "Gluttony"
-      ],
-      "sets": [
-        "M1",
-        "M2",
-        "M3"
-      ],
-      "description": "Draw, draw and draw again. You will never run out of options."
-    },
-    {
-      "id": "life-cycle",
-      "name": "Life Cycle",
-      "style": "engine",
-      "protocols": [
-        "Life",
-        "Light",
-        "Spirit"
-      ],
-      "sets": [
-        "M1"
-      ],
-      "description": "A smooth flip engine: every face-up flip triggers a middle effect and keeps the cards flowing."
-    },
-    {
-      "id": "shadow-play",
-      "name": "Shadow Play",
-      "style": "stealth",
-      "protocols": [
-        "Smoke",
-        "Light",
-        "Spirit"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Play face-down with Smoke, then flip up with Light and Spirit for two effects from one card."
-    },
-    {
-      "id": "from-the-shadows",
-      "name": "From the Shadows",
-      "style": "stealth",
-      "protocols": [
-        "Ambush",
-        "Wrath",
-        "Smoke"
-      ],
-      "sets": [
-        "M2",
-        "M3"
-      ],
-      "description": "Strike from hidden cards. Ambush and Wrath reward face-down plays and punish anything the BOT reveals."
-    },
-    {
-      "id": "face-down-army",
-      "name": "Face-down Army",
-      "style": "stealth",
-      "protocols": [
-        "Apathy",
-        "Smoke",
-        "Corruption"
-      ],
-      "sets": [
-        "A1",
-        "M2"
-      ],
-      "description": "Every card goes in face-down and comes out stronger. The BOT never knows what's coming."
-    },
-    {
-      "id": "overload",
-      "name": "Overload",
-      "style": "stealth",
-      "protocols": [
-        "Overwhelm",
-        "Ambush",
-        "Apathy"
-      ],
-      "sets": [
-        "A1",
-        "M3"
-      ],
-      "description": "Flood every line with face-down cards. Overwhelm wins more the more you have."
-    },
-    {
-      "id": "underdog",
-      "name": "Underdog",
-      "style": "comeback",
-      "protocols": [
-        "Envy",
-        "Wrath",
-        "Ambush"
-      ],
-      "sets": [
-        "M3"
-      ],
-      "description": "Falling behind is part of the plan. Envy catches up while Wrath and Ambush punish the leader."
-    },
-    {
-      "id": "fight-back",
-      "name": "Fight Back",
-      "style": "comeback",
-      "protocols": [
-        "Envy",
-        "Courage",
-        "Water"
-      ],
-      "sets": [
-        "M1",
-        "M2",
-        "M3"
-      ],
-      "description": "Compare, catch up and return. Built to claw back a losing game."
-    },
-    {
-      "id": "adapt",
-      "name": "Adapt",
-      "style": "tempo",
-      "protocols": [
-        "Flexible",
-        "Speed",
-        "Spirit"
-      ],
-      "sets": [
-        "A3",
-        "M1"
-      ],
-      "description": "Always fitting: draw a lot and shift cards to whichever line is closest to compiling."
-    },
-    {
-      "id": "draw-reposition",
-      "name": "Draw & Reposition",
-      "style": "tempo",
-      "protocols": [
-        "Speed",
-        "Spirit",
-        "Darkness"
-      ],
-      "sets": [
-        "M1"
-      ],
-      "description": "The classic all-rounder. Keep your hand full and your cards in the right lines."
-    },
-    {
-      "id": "shifting-sands",
-      "name": "Shifting Sands",
-      "style": "tempo",
-      "protocols": [
-        "Gravity",
-        "Darkness",
-        "Nova"
-      ],
-      "sets": [
-        "M1",
-        "M3"
-      ],
-      "description": "Cards never stay put. Shift them into towering Nova stacks wherever the BOT is weakest."
-    },
-    {
-      "id": "open-roads",
-      "name": "Open Roads",
-      "style": "tempo",
-      "protocols": [
-        "Diversity",
-        "Flexible",
-        "Courage"
-      ],
-      "sets": [
-        "A2",
-        "A3",
-        "M2"
-      ],
-      "description": "Choice, compare and compile. Spread out and take whichever line opens up."
-    },
-    {
-      "id": "jackpot",
-      "name": "Jackpot",
-      "style": "fun",
-      "protocols": [
-        "Luck",
-        "Mirror",
-        "Death"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Roll the dice and Mirror the result. A lucky delete happens twice."
-    },
-    {
-      "id": "total-chaos",
-      "name": "Total Chaos",
-      "style": "fun",
-      "protocols": [
-        "Chaos",
-        "Luck",
-        "Corruption"
-      ],
-      "sets": [
-        "M2"
-      ],
-      "description": "Nobody knows what happens next, including you. Pure entertainment."
-    },
-    {
-      "id": "love-hate",
-      "name": "Love-Hate Relationship",
-      "style": "fun",
-      "protocols": [
-        "Love",
-        "Hate",
-        "Apathy"
-      ],
-      "sets": [
-        "A1"
-      ],
-      "description": "The whole Aux 1 box. Give gifts, burn bridges, then stop caring."
-    },
-    {
-      "id": "deadly-sins",
-      "name": "Deadly Sins",
-      "style": "fun",
-      "protocols": [
-        "Pride",
-        "Greed",
-        "Wrath"
-      ],
-      "sets": [
-        "M3"
-      ],
-      "description": "Stay ahead, repeat your best effects and delete anyone who catches up."
-    },
-    {
-      "id": "sin-spiral",
-      "name": "Sin Spiral",
-      "style": "fun",
-      "protocols": [
-        "Gluttony",
-        "Envy",
-        "Lust"
-      ],
-      "sets": [
-        "M3"
-      ],
-      "description": "Eat everything, want everything, force everything. Gloriously greedy."
-    },
-    {
-      "id": "copycat",
-      "name": "Copycat",
-      "style": "fun",
-      "protocols": [
-        "Mirror",
-        "Psychic",
-        "Envy"
-      ],
-      "sets": [
-        "M1",
-        "M2",
-        "M3"
-      ],
-      "description": "Read their mind, copy their tricks and steal back their lead."
-    },
-    {
-      "id": "fear-factor",
-      "name": "Fear Factor",
-      "style": "fun",
-      "protocols": [
-        "Fear",
-        "Plague",
-        "Darkness"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Shift and discard until the BOT's lines fall apart in a panic."
-    },
-    {
-      "id": "first-boot",
-      "name": "First Boot",
-      "style": "beginner",
-      "protocols": [
-        "Speed",
-        "Light",
-        "Life"
-      ],
-      "sets": [
-        "M1"
-      ],
-      "description": "Simple draw and flip effects. A friendly first trio for learning the game."
-    },
-    {
-      "id": "elements",
-      "name": "Elements",
-      "style": "beginner",
-      "protocols": [
-        "Fire",
-        "Water",
-        "Ice"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Burn, wash away, freeze. Three clear styles that teach discard, return and prevent."
-    },
-    {
-      "id": "steady-mind",
-      "name": "Steady Mind",
-      "style": "beginner",
-      "protocols": [
-        "Peace",
-        "Clarity",
-        "Courage"
-      ],
-      "sets": [
-        "M2"
-      ],
-      "description": "Calm, readable effects with plenty of draw. Hard to make big mistakes."
-    },
-    {
-      "id": "dark-flip",
-      "name": "Dark Flip",
-      "style": "fan",
-      "protocols": [
-        "Darkness",
-        "Life",
-        "Water"
-      ],
-      "sets": [
-        "M1"
-      ],
-      "description": "A BGG fan calls Darkness plus a flip protocol the ideal pairing. Here it gets two: Life and Water flip cards while Darkness shifts and manipulates them into place.",
-      "source": "BoardGameGeek fan ranking (user G Z)"
-    },
-    {
-      "id": "cold-support",
-      "name": "Cold Support",
-      "style": "fan",
-      "protocols": [
-        "Ice",
-        "Darkness",
-        "Spirit"
-      ],
-      "sets": [
-        "M1",
-        "M2"
-      ],
-      "description": "Fans rate Ice highly as a support protocol. It locks lines down while Darkness and Spirit shift, flip and draw around it.",
-      "source": "BoardGameGeek fan ranking (user G Z)"
-    },
-    {
-      "id": "slow-poison",
-      "name": "Slow Poison",
-      "style": "control",
-      "protocols": [
-        "Sloth",
-        "Fear",
-        "Corruption"
-      ],
-      "sets": [
-        "M2",
-        "M3"
-      ],
-      "description": "Maybe later... for you, never for them. Fear and Corruption shift, flip and force discards while Sloth drags the game into a grind the BOT can't win."
-    },
-    {
-      "id": "harmony",
-      "name": "Harmony",
-      "style": "engine",
-      "protocols": [
-        "Unity",
-        "Assimilation",
-        "Peace"
-      ],
-      "sets": [
-        "A2",
-        "M2"
-      ],
-      "description": "Together we are strong. Unity links your lanes, Assimilation trades for exactly what you need, and Peace keeps both hands small while you draw."
-    },
-    {
-      "id": "null-zone",
-      "name": "Null Zone",
-      "style": "defensive",
-      "protocols": [
-        "Inert",
-        "Overwhelm",
-        "Sloth"
-      ],
-      "sets": [
-        "A3",
-        "M3"
-      ],
-      "description": "Inert switches off face-up effects for everyone, so flood the board face-down with Overwhelm and let Sloth stall until the BOT runs dry."
-    },
-    {
-      "id": "dead-air",
-      "name": "Dead Air",
-      "style": "stealth",
-      "protocols": [
-        "Inert",
-        "Ambush",
-        "Time"
-      ],
-      "sets": [
-        "A3",
-        "M2",
-        "M3"
-      ],
-      "description": "Is this thing on? Inert silences the board while Ambush strikes from face-down cards and Time pulls your best plays back from the trash."
-    },
-    {
-      "id": "united-front",
-      "name": "United Front",
-      "style": "tempo",
-      "protocols": [
-        "Unity",
-        "Diversity",
-        "Flexible"
-      ],
-      "sets": [
-        "A2",
-        "A3"
-      ],
-      "description": "The whole compile toolkit. Choose, compare and cover across all three lanes, then compile wherever the BOT leaves a gap."
-    },
-    {
-      "id": "hostile-takeover",
-      "name": "Hostile Takeover",
-      "style": "control",
-      "protocols": [
-        "Assimilation",
-        "Chaos",
-        "Fulcrum"
-      ],
-      "sets": [
-        "A2",
-        "M2",
-        "M3"
-      ],
-      "description": "Exchange, swap and rearrange until the board no longer looks like the BOT's. Complete exchange, total disorder."
-    },
-    {
-      "id": "terror-campaign",
-      "name": "Terror Campaign",
-      "style": "aggressive",
-      "protocols": [
-        "Fear",
-        "War",
-        "Luck"
-      ],
-      "sets": [
-        "M2"
-      ],
-      "description": "Scare cards out of position, punish every discard with War, and let Luck's random deletes finish the job. Loud and unpredictable."
-    },
-    {
-      "id": "supernova",
-      "name": "Supernova",
-      "style": "fun",
-      "protocols": [
-        "Nova",
-        "Ambush",
-        "Rigid"
-      ],
-      "sets": [
-        "A3",
-        "M3"
-      ],
-      "description": "Hide a tower of face-down cards with Ambush, lock it in place with Rigid, then let Nova detonate the stack. Devastating critical mass."
-    }
-  ]
+  "defensive": {
+   "label": "Defensive",
+   "color": "#60A5FA",
+   "icon": "prevent",
+   "about": "Protect your lines and outlast the BOT."
+  },
+  "control": {
+   "label": "Control",
+   "color": "#C084FC",
+   "icon": "control",
+   "about": "Bend the board and your opponent's hand to your will."
+  },
+  "engine": {
+   "label": "Engine",
+   "color": "#34D399",
+   "icon": "refresh",
+   "about": "Build card advantage, then cash it in."
+  },
+  "stealth": {
+   "label": "Stealth",
+   "color": "#94A3B8",
+   "icon": "facedown",
+   "about": "Win from face-down plays and hidden information."
+  },
+  "tempo": {
+   "label": "Tempo",
+   "color": "#FACC15",
+   "icon": "shift",
+   "about": "Stay flexible and move faster than the BOT."
+  },
+  "comeback": {
+   "label": "Comeback",
+   "color": "#FB923C",
+   "icon": "return",
+   "about": "Strongest when you're behind."
+  },
+  "fun": {
+   "label": "Fun",
+   "color": "#F472B6",
+   "icon": "dice",
+   "about": "Swingy, surprising and great for a laugh."
+  },
+  "beginner": {
+   "label": "Beginner",
+   "color": "#3CE6D6",
+   "icon": "pick",
+   "about": "Simple, forgiving trios to learn the game."
+  }
+ },
+ "combos": [
+  {
+   "id": "scorched-earth",
+   "name": "Scorched Earth",
+   "style": "aggressive",
+   "protocols": [
+    "Hate",
+    "Death",
+    "Greed"
+   ],
+   "flavor": "Every card you destroy pays you back.",
+   "description": "Death 0 deletes a card from every other line, and Hate 0 and Hate 1 delete on demand. Hate 3 and Greed 0 each draw you a card after you delete, and Greed 1 compiles a second line at the end of your turn.",
+   "sets": [
+    "A1",
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "id": "overclock",
+   "name": "Overclock",
+   "style": "aggressive",
+   "protocols": [
+    "Greed",
+    "Momentum",
+    "Pride"
+   ],
+   "flavor": "Two compiles a turn, and a refill every time.",
+   "description": "Greed 1 lets you compile at the end of your turn as well as the start. Each compile fires Momentum 1 (a free face-down card) and Pride 0 (refresh), and Momentum 0 floods every compiled line. Keep Momentum 1 and Pride 0 out of the line you compile.",
+   "sets": [
+    "M3"
+   ]
+  },
+  {
+   "id": "double-time",
+   "name": "Double Time",
+   "style": "aggressive",
+   "protocols": [
+    "Speed",
+    "Water",
+    "Life"
+   ],
+   "flavor": "Two plays a turn while the BOT takes one.",
+   "description": "Speed 0 gives you an extra play, and Speed 1 draws the fuel. Water 1 and Life 0 drop face-down cards into several lines at once, so your totals climb everywhere in a single turn.",
+   "sets": [
+    "M1"
+   ]
+  },
+  {
+   "id": "no-mercy",
+   "name": "No Mercy",
+   "style": "aggressive",
+   "protocols": [
+    "Fear",
+    "Death",
+    "Water"
+   ],
+   "flavor": "Clear their board without setting off a single trap.",
+   "description": "Death 0, Death 2 and Water 3 strip the opponent's cards off the top of their stacks. Fear 0 means nothing you uncover on their side gets its middle command during your turn, and Fear 2 sends another card back to their hand.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "critical-mass",
+   "name": "Critical Mass",
+   "style": "aggressive",
+   "protocols": [
+    "Nova",
+    "Overwhelm",
+    "Smoke"
+   ],
+   "flavor": "The taller the stack, the bigger the bang.",
+   "description": "Smoke 0, Smoke 3 and Overwhelm 3 pile face-down cards into your stacks. Tall stacks power Nova 1 (they discard one card per card in the stack) and Nova 3 and 4. Nova 0 is the big red button: it wipes face-up cards in a line where you have exactly 5.",
+   "sets": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "snowball",
+   "name": "Snowball",
+   "style": "aggressive",
+   "protocols": [
+    "Pride",
+    "Overwhelm",
+    "Metal"
+   ],
+   "flavor": "Get ahead. Stay ahead. Run away with it.",
+   "description": "Overwhelm 1 adds a face-down card to every line you're winning, and Pride 2 draws a card for each one. Metal 0 shaves 2 off their total in its line, and Metal 1 stops them compiling on their next turn.",
+   "sets": [
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "id": "mute-button",
+   "name": "Mute Button",
+   "style": "defensive",
+   "protocols": [
+    "Inert",
+    "Apathy",
+    "Fear"
+   ],
+   "flavor": "Their cards still count. They just can't do anything.",
+   "description": "Inert 0 and Inert 1 strip the top and bottom commands from the other cards in their line, and Apathy 2 strips the middle commands from its line. Fear 0 shuts off the opponent's middle commands during your turn, so the BOT's tricks turn into plain numbers.",
+   "sets": [
+    "A1",
+    "A3",
+    "M2"
+   ]
+  },
+  {
+   "id": "iron-curtain",
+   "name": "Iron Curtain",
+   "style": "defensive",
+   "protocols": [
+    "Metal",
+    "Plague",
+    "Ice"
+   ],
+   "flavor": "No entry. No exceptions.",
+   "description": "Each of your lines punishes them differently. Plague 0 stops them playing in its line at all, Metal 2 bans face-down plays in its line, and Ice 1 makes them discard every time they play into its line.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "bunker",
+   "name": "Bunker",
+   "style": "defensive",
+   "protocols": [
+    "Rigid",
+    "Smoke",
+    "Apathy"
+   ],
+   "flavor": "Dig in. Every brick is worth more.",
+   "description": "Rigid 2 adds a free face-down card each time you use your action to play one face-down, and Rigid 3 slides another underneath. Smoke 2 and Apathy 0 each add +1 for every face-down card in their line.",
+   "sets": [
+    "A1",
+    "A3",
+    "M2"
+   ]
+  },
+  {
+   "id": "lockdown",
+   "name": "Lockdown",
+   "style": "defensive",
+   "protocols": [
+    "Lust",
+    "Metal",
+    "Envy"
+   ],
+   "flavor": "The BOT can reach 10. It just can't compile.",
+   "description": "Lust 0 takes Control, and while you hold it the opponent can't compile at all. Envy 1 grabs Control back if they win it, Lust 4 knocks it out of their hands, and Metal 1 blocks their next compile on top.",
+   "sets": [
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "id": "deep-freeze",
+   "name": "Deep Freeze",
+   "style": "defensive",
+   "protocols": [
+    "Rigid",
+    "Ice",
+    "Metal"
+   ],
+   "flavor": "Nothing moves. Nothing flips. Nothing gets in.",
+   "description": "Ice 4 and Rigid 7 can't be flipped, and Rigid 7 can't be shifted either, so your big numbers stay put. Metal 2 keeps face-down cards out of its line and Metal 0 shaves 2 off their total. Rigid 7 does give them an extra draw or play each turn.",
+   "sets": [
+    "A3",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "contagion",
+   "name": "Contagion",
+   "style": "control",
+   "protocols": [
+    "Fire",
+    "Corruption",
+    "Plague"
+   ],
+   "flavor": "You lose one, they lose one, you draw one.",
+   "description": "Fire 1, 2 and 4 make you discard on purpose, and every time you do, Corruption 2 makes the opponent discard too. Plague 1 then draws you a card whenever they discard, so each Fire card turns into a two-for-one.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "trojan-gift",
+   "name": "Trojan Gift",
+   "style": "control",
+   "protocols": [
+    "Love",
+    "War",
+    "Mirror"
+   ],
+   "flavor": "Every present comes with a price tag.",
+   "description": "Love 2 and Love 6 make the opponent draw, which fires War 0 (delete a card) and Mirror 4 (you draw one). Love 3 swaps one of your worst cards for a random card from their hand.",
+   "sets": [
+    "A1",
+    "M2"
+   ]
+  },
+  {
+   "id": "brain-drain",
+   "name": "Brain Drain",
+   "style": "control",
+   "protocols": [
+    "Psychic",
+    "Plague",
+    "War"
+   ],
+   "flavor": "Empty their hand. Fill your board.",
+   "description": "Psychic 0 and 2 strip two cards at a time, and Plague 0 and 1 keep chipping. Every discard fires Plague 1 (you draw) and War 3 (you play a card face-down).",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "nightmare",
+   "name": "Nightmare",
+   "style": "control",
+   "protocols": [
+    "Fear",
+    "Psychic",
+    "Darkness"
+   ],
+   "flavor": "They can't even play their own cards face-up.",
+   "description": "Psychic 1 forces the opponent to play face-down until your next turn. Darkness 1, Fear 3 and Psychic 3 drag their cards into the wrong lines, and Psychic 2 scrambles their protocols.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "iron-crown",
+   "name": "Iron Crown",
+   "style": "control",
+   "protocols": [
+    "Lust",
+    "Pride",
+    "Nova"
+   ],
+   "flavor": "Wear the crown and every line bends to you.",
+   "description": "Lust 0 and Nova 2 take Control, and Lust 0 stops the opponent compiling while you hold it. Pride 0 and Pride 4 use Control to shift any card, even theirs, into the line you want.",
+   "sets": [
+    "M3"
+   ]
+  },
+  {
+   "id": "power-cycle",
+   "name": "Power Cycle",
+   "style": "control",
+   "protocols": [
+    "Wrath",
+    "Envy",
+    "Nova"
+   ],
+   "flavor": "Take the crown. Smash it. Take it again.",
+   "description": "Wrath 4 and Wrath 1 spend Control to make them discard 2 or delete a face-up card. Nova 2 and Envy 1 win it straight back, ready to spend again.",
+   "sets": [
+    "M3"
+   ]
+  },
+  {
+   "id": "grand-strategist",
+   "name": "Grand Strategist",
+   "style": "control",
+   "protocols": [
+    "Chaos",
+    "Psychic",
+    "Momentum"
+   ],
+   "flavor": "Move the protocols, not the cards.",
+   "description": "Chaos 1 and Psychic 2 rearrange the opponent's protocols so their best line sits where it helps them least. Momentum 1 pays you a fresh card every time anyone rearranges, and Momentum 4 lets you fix your own layout.",
+   "sets": [
+    "M1",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "slow-poison",
+   "name": "Slow Poison",
+   "style": "control",
+   "protocols": [
+    "Sloth",
+    "Fear",
+    "Plague"
+   ],
+   "flavor": "A little less every turn, until there's nothing left.",
+   "description": "Sloth 3, Fear 4 and Plague 0 and 1 drain the opponent's hand a card or two at a time. Plague 1 draws you a card for each discard, so the gap keeps widening.",
+   "sets": [
+    "M1",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "cut-down",
+   "name": "Cut Down to Size",
+   "style": "control",
+   "protocols": [
+    "Wrath",
+    "Inert",
+    "Flexible"
+   ],
+   "flavor": "The bigger they are, the less they count.",
+   "description": "Wrath 0 makes the highest-value cards in its line count for nothing. Inert 2 and Wrath 3 flip their big face-up cards face-down, and Flexible 3 shifts their best card to the line where it does least.",
+   "sets": [
+    "A3",
+    "M3"
+   ]
+  },
+  {
+   "id": "hoard",
+   "name": "Dragon's Hoard",
+   "style": "engine",
+   "protocols": [
+    "Clarity",
+    "Spirit",
+    "Gluttony"
+   ],
+   "flavor": "Never discard. Never stop growing.",
+   "description": "Spirit 0 lets you skip your Check Cache, so you keep every card. Clarity 0 adds +1 to its line for each card in your hand, and Gluttony 2 draws as many cards as you already hold.",
+   "sets": [
+    "M1",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "tripwire",
+   "name": "Tripwire",
+   "style": "engine",
+   "protocols": [
+    "Fire",
+    "Life",
+    "Clarity"
+   ],
+   "flavor": "Bury your cards. They leave presents.",
+   "description": "Clarity 1 draws 3 when it's covered, Fire 0 draws and flips when it's covered, and Life 3 plays a free face-down card in another line when it's covered. Life 4 draws a card whenever it covers one, so every layer pays out.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "recycler",
+   "name": "Recycler",
+   "style": "engine",
+   "protocols": [
+    "Time",
+    "Fire",
+    "Luck"
+   ],
+   "flavor": "Nothing stays in the trash for long.",
+   "description": "Fire 1, 2 and 4 and Luck 2 and 4 fill your trash fast. Time 0 and Time 3 play those cards straight back out, and Time 2 draws a card and shifts every time you shuffle your deck.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "balancing-act",
+   "name": "Balancing Act",
+   "style": "engine",
+   "protocols": [
+    "Fulcrum",
+    "Fire",
+    "Courage"
+   ],
+   "flavor": "Exactly the right number of cards, every time.",
+   "description": "Fulcrum pays off at an exact hand size: 0 cards makes them discard, 2 deletes their card, 4 draws. Fire 1, 2 and 4 and Courage 0 and 2 let you tune your hand up or down to hit the number.",
+   "sets": [
+    "M1",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "life-cycle",
+   "name": "Life Cycle",
+   "style": "engine",
+   "protocols": [
+    "Life",
+    "Light",
+    "Spirit"
+   ],
+   "flavor": "Plant them face-down. Harvest them face-up.",
+   "description": "Life 0 seeds face-down cards into every line you hold. Light 0 flips one face-up and draws cards equal to its value, while Life 1, Life 2 and Spirit 2 flip more.",
+   "sets": [
+    "M1"
+   ]
+  },
+  {
+   "id": "refresh-loop",
+   "name": "Refresh Loop",
+   "style": "engine",
+   "protocols": [
+    "Assimilation",
+    "Sloth",
+    "Gluttony"
+   ],
+   "flavor": "Every refresh robs their deck.",
+   "description": "Sloth 1 returns one of your own cards to refresh on demand, and Assimilation 1 refreshes too. Each refresh fires Sloth 1 (a free face-down card), Gluttony 4 (draw 1) and Assimilation 1 (take their top card and trash one of yours).",
+   "sets": [
+    "A2",
+    "M3"
+   ]
+  },
+  {
+   "id": "hive-mind",
+   "name": "Hive Mind",
+   "style": "engine",
+   "protocols": [
+    "Unity",
+    "Peace",
+    "Greed"
+   ],
+   "flavor": "Empty your mind. The swarm fills it.",
+   "description": "Peace 1 and Greed 0 and 4 empty your hand, and Unity 4 then draws every Unity card in your deck at the end of your turn. Unity 2 draws one per Unity card in play, and with 5 out, Unity 1 compiles on the spot.",
+   "sets": [
+    "A2",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "reunion",
+   "name": "Reunion",
+   "style": "engine",
+   "protocols": [
+    "Unity",
+    "Time",
+    "Peace"
+   ],
+   "flavor": "Nobody stays gone for long.",
+   "description": "Time 0 and Time 3 bring Unity cards back from your trash, keeping your Unity count high. Peace 1 empties your hand so Unity 4 can draw the rest of the family.",
+   "sets": [
+    "A2",
+    "M2"
+   ]
+  },
+  {
+   "id": "swarm",
+   "name": "Swarm",
+   "style": "engine",
+   "protocols": [
+    "Unity",
+    "Spirit",
+    "Water"
+   ],
+   "flavor": "Unity everywhere, all at once.",
+   "description": "Spirit 1 lets your face-up cards go in any line, so Unity cards can spread across the board. Water 4 returns one to hand to replay its middle command, and Unity 2 draws a card for each Unity in play.",
+   "sets": [
+    "A2",
+    "M1"
+   ]
+  },
+  {
+   "id": "black-hole",
+   "name": "Black Hole",
+   "style": "stealth",
+   "protocols": [
+    "Darkness",
+    "Gravity",
+    "Rigid"
+   ],
+   "flavor": "Everything falls in. Everything's worth 4.",
+   "description": "Darkness 2 makes every face-down card in its stack worth 4. Play your face-down cards onto that stack and Rigid 2 adds a free one each time. Gravity 1 can pull Darkness 2 into Gravity's line, where Gravity 0 stuffs even more face-down cards underneath.",
+   "sets": [
+    "A3",
+    "M1"
+   ]
+  },
+  {
+   "id": "lights-out",
+   "name": "Lights Out",
+   "style": "stealth",
+   "protocols": [
+    "Plague",
+    "Apathy",
+    "Darkness"
+   ],
+   "flavor": "Flip every switch to off. Your dark is worth more.",
+   "description": "Plague 3 flips every other face-up card face-down, theirs and yours. Play it first, then land Apathy 0 (+1 per face-down card in its line) or Darkness 2 (face-down cards worth 4) to cash in.",
+   "sets": [
+    "A1",
+    "M1"
+   ]
+  },
+  {
+   "id": "blackout",
+   "name": "Blackout",
+   "style": "stealth",
+   "protocols": [
+    "Fulcrum",
+    "Smoke",
+    "Darkness"
+   ],
+   "flavor": "Kill the lights, then swap the room around.",
+   "description": "Fulcrum 1 flips every other face-up card face-down and swaps your left and right stacks. Afterwards Smoke 2 counts +1 per face-down card in its line and Darkness 2 makes its face-down cards worth 4.",
+   "sets": [
+    "M1",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "fog-bank",
+   "name": "Fog Bank",
+   "style": "stealth",
+   "protocols": [
+    "Smoke",
+    "Apathy",
+    "Life"
+   ],
+   "flavor": "Hide everything. Count everything.",
+   "description": "Life 0 and Smoke 0 put face-down cards into several lines at once. Smoke 2 and Apathy 0 each add +1 for every face-down card in their line, so the fog itself is your score.",
+   "sets": [
+    "A1",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "from-the-shadows",
+   "name": "From the Shadows",
+   "style": "stealth",
+   "protocols": [
+    "Ambush",
+    "Smoke",
+    "Light"
+   ],
+   "flavor": "Hidden cards are loaded cards.",
+   "description": "Smoke 0 and 3 seed face-down cards. Ambush 0 draws 3, Ambush 4 draws while you have an uncovered face-down card, and Light 2 reveals a face-down card to shift or flip at the perfect moment.",
+   "sets": [
+    "M1",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "overload",
+   "name": "Overload",
+   "style": "stealth",
+   "protocols": [
+    "Overwhelm",
+    "Ambush",
+    "Apathy"
+   ],
+   "flavor": "Draw big, then bury them under it.",
+   "description": "Ambush 0 draws 3 to get you to 5 cards, which switches on Overwhelm 3 (a free face-down card each turn). Overwhelm 1 and 2 add more face-down cards, and Apathy 0 counts every one of them.",
+   "sets": [
+    "A1",
+    "M3"
+   ]
+  },
+  {
+   "id": "hot-swap",
+   "name": "Hot Swap",
+   "style": "tempo",
+   "protocols": [
+    "Water",
+    "Momentum",
+    "Nova"
+   ],
+   "flavor": "Move the goalposts every turn.",
+   "description": "Water 2 and Momentum 4 rearrange your protocols. Every rearrange fires Momentum 1 (discard 1, draw 1) and Nova 2 (shift a face-down card), so each reshuffle also improves your hand and board.",
+   "sets": [
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "id": "slipstream",
+   "name": "Slipstream",
+   "style": "tempo",
+   "protocols": [
+    "Speed",
+    "Spirit",
+    "Ice"
+   ],
+   "flavor": "Never where they expect.",
+   "description": "Spirit 3 slides itself after you draw, Ice 3 slips out when it's covered, and Speed 3 moves your other cards. Speed 2 even shifts away instead of being deleted when its line compiles.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "tug-of-war",
+   "name": "Tug of War",
+   "style": "tempo",
+   "protocols": [
+    "Gravity",
+    "Flexible",
+    "Courage"
+   ],
+   "flavor": "Drag the fight onto your ground.",
+   "description": "Gravity 1, 2 and 4 pull cards into Gravity's line, while Flexible 0 and 3 push the opponent's cards elsewhere. Courage 3 jumps into whichever line they're strongest in.",
+   "sets": [
+    "A3",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "melting-pot",
+   "name": "Melting Pot",
+   "style": "tempo",
+   "protocols": [
+    "Diversity",
+    "Spirit",
+    "Corruption"
+   ],
+   "flavor": "Six different flags, one instant compile.",
+   "description": "Spirit 1 lets your face-up cards go in any line, and Corruption 0 can be played in any line on either side, so Diversity's line fills with mixed protocols. Diversity 1 draws one per different protocol in its line, and Diversity 0 compiles with no 10-point line once 6 different protocols are showing across both sides.",
+   "sets": [
+    "A2",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "open-roads",
+   "name": "Open Roads",
+   "style": "tempo",
+   "protocols": [
+    "Diversity",
+    "Flexible",
+    "Speed"
+   ],
+   "flavor": "All roads lead to one very crowded line.",
+   "description": "Flexible 0, 1 and 3 and Speed 3 move cards of every protocol into Diversity's line. Diversity 1 then draws one card per different protocol there, and Diversity 3 gains +2 when other face-up protocols share its stack.",
+   "sets": [
+    "A2",
+    "A3",
+    "M1"
+   ]
+  },
+  {
+   "id": "underdog",
+   "name": "Underdog",
+   "style": "comeback",
+   "protocols": [
+    "Courage",
+    "Sloth",
+    "Envy"
+   ],
+   "flavor": "Fall behind on purpose. Then strike.",
+   "description": "Sloth 0 draws a card for each line you're losing, and Courage 2 draws in lines where they're ahead. Courage 1 deletes their card there, Envy 0 adds their highest card to your total, and Envy 4 flips a card if they've compiled more.",
+   "sets": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "judo",
+   "name": "Judo",
+   "style": "comeback",
+   "protocols": [
+    "Mirror",
+    "Envy",
+    "Flexible"
+   ],
+   "flavor": "Use their weight against them.",
+   "description": "Flexible 3 shifts the opponent's cards into your Mirror or Envy line. There Mirror 0 gains +1 for each of their cards and Envy 0 adds the value of their highest one.",
+   "sets": [
+    "A3",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "nothing-to-lose",
+   "name": "Nothing to Lose",
+   "style": "comeback",
+   "protocols": [
+    "Peace",
+    "Fulcrum",
+    "Greed"
+   ],
+   "flavor": "An empty hand is a loaded weapon.",
+   "description": "Peace 1, Greed 0 and Greed 4 empty your hand on purpose. With 0 cards, Fulcrum 0 makes the opponent discard at the start of your turn, and Peace 1 draws you a card at the end.",
+   "sets": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "avalanche",
+   "name": "Avalanche",
+   "style": "fun",
+   "protocols": [
+    "Gravity",
+    "Metal",
+    "Overwhelm"
+   ],
+   "flavor": "Pile it high. Then bring it all down.",
+   "description": "Gravity 0 and Overwhelm 1 stuff your lines with face-down cards, while Gravity 6 and Overwhelm 2 make the opponent add theirs. Once a line holds 8 or more cards, Metal 3 deletes the lot. Best when they have more in that line than you.",
+   "sets": [
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "id": "identity-theft",
+   "name": "Identity Theft",
+   "style": "fun",
+   "protocols": [
+    "Assimilation",
+    "Love",
+    "Chaos"
+   ],
+   "flavor": "Their deck. Your rules.",
+   "description": "Love 1 and Assimilation 4 draw from the opponent's deck, Assimilation 2 plays their top card in your stack, and Love 3 and Assimilation 0 take cards straight from them. Chaos 1 rearranges their protocols for good measure.",
+   "sets": [
+    "A1",
+    "A2",
+    "M2"
+   ]
+  },
+  {
+   "id": "loaded-dice",
+   "name": "Loaded Dice",
+   "style": "fun",
+   "protocols": [
+    "Luck",
+    "Clarity",
+    "Corruption"
+   ],
+   "flavor": "It's not gambling if you peeked.",
+   "description": "Clarity 1 shows you your top card, so you know what Luck 2 will draw off it. Corruption 1 puts their returned card on top of their deck, so you know exactly which protocol to name for Luck 3.",
+   "sets": [
+    "M2"
+   ]
+  },
+  {
+   "id": "jackpot",
+   "name": "Jackpot",
+   "style": "fun",
+   "protocols": [
+    "Luck",
+    "Hate",
+    "Light"
+   ],
+   "flavor": "Spin the wheel. Something explodes.",
+   "description": "Luck 3 and Luck 4 can delete a card on a lucky reveal, and Hate 3 draws you a card every time you delete. Light 0 flips a card and draws its value, so the big swings land in your favour.",
+   "sets": [
+    "A1",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "love-hate",
+   "name": "Love-Hate",
+   "style": "fun",
+   "protocols": [
+    "Love",
+    "Hate",
+    "War"
+   ],
+   "flavor": "A gift in one hand, a knife in the other.",
+   "description": "Love 2 and Love 6 hand the opponent cards, and every draw fires War 0 to delete a card. Hate 3 then draws you a card for each delete.",
+   "sets": [
+    "A1",
+    "M2"
+   ]
+  },
+  {
+   "id": "deadly-sins",
+   "name": "Deadly Sins",
+   "style": "fun",
+   "protocols": [
+    "Pride",
+    "Greed",
+    "Wrath"
+   ],
+   "flavor": "Want it all, take it all, break what's left.",
+   "description": "Greed 1 compiles a second line at the end of your turn, and Pride 0 refreshes after each compile. Wrath 0 makes the biggest cards in its line count for nothing.",
+   "sets": [
+    "M3"
+   ]
+  },
+  {
+   "id": "sin-spiral",
+   "name": "Sin Spiral",
+   "style": "fun",
+   "protocols": [
+    "Gluttony",
+    "Envy",
+    "Lust"
+   ],
+   "flavor": "Eat everything. Want everything. Keep everything.",
+   "description": "Gluttony 2 draws as many cards as you hold and Envy 2 as many as they hold. Lust 0 grabs Control and stops them compiling while you dig.",
+   "sets": [
+    "M3"
+   ]
+  },
+  {
+   "id": "copycat",
+   "name": "Copycat",
+   "style": "fun",
+   "protocols": [
+    "Mirror",
+    "Envy",
+    "Assimilation"
+   ],
+   "flavor": "Why build a deck when you can borrow theirs?",
+   "description": "Mirror 1 resolves one of the opponent's middle commands as if it were yours. Assimilation 4 and 2 pull cards from their deck, and Envy 0 adds their best card's value to your line.",
+   "sets": [
+    "A2",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "patchwork",
+   "name": "Patchwork",
+   "style": "fun",
+   "protocols": [
+    "Diversity",
+    "Chaos",
+    "Lust"
+   ],
+   "flavor": "Every colour, one stack.",
+   "description": "Chaos 3 can be played face-up in any line, so drop it on Diversity 3 for +2. Lust 2 drags one of their covered cards into its line, and Diversity 4 flips a card valued under the number of different protocols in play, which is often all 6.",
+   "sets": [
+    "A2",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "dead-air",
+   "name": "Dead Air",
+   "style": "fun",
+   "protocols": [
+    "Inert",
+    "Time",
+    "Ambush"
+   ],
+   "flavor": "Burn both decks. You know where yours went.",
+   "description": "Inert 4 discards both players' decks, and Time 1 empties yours. Time 0 and 3 play straight from your trash, and when Ambush 0 draws from an empty deck, you shuffle your trash back in and Time 2 draws and shifts.",
+   "sets": [
+    "A3",
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "first-boot",
+   "name": "First Boot",
+   "style": "beginner",
+   "protocols": [
+    "Speed",
+    "Light",
+    "Death"
+   ],
+   "flavor": "Draw lots, delete things, learn fast.",
+   "description": "Speed 1 and Light 0 keep your hand full, and Speed 0 gives an extra play. Death's cards delete in simple, clear ways, so you see the board change right away.",
+   "sets": [
+    "M1"
+   ]
+  },
+  {
+   "id": "elements",
+   "name": "Elements",
+   "style": "beginner",
+   "protocols": [
+    "Fire",
+    "Water",
+    "Ice"
+   ],
+   "flavor": "Fire, water and ice, each with one clear job.",
+   "description": "Fire trades cards in hand for deletes and returns, Water rearranges and bounces cards, and Ice moves itself around. Three classic protocols that are easy to read.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "id": "steady-mind",
+   "name": "Steady Mind",
+   "style": "beginner",
+   "protocols": [
+    "Courage",
+    "Spirit",
+    "Water"
+   ],
+   "flavor": "Forgiving, flexible, hard to fall far behind.",
+   "description": "Spirit 1 lets you play face-up cards in any line, so a bad draw is rarely stuck. Courage draws and deletes when you're behind, and Water 4 takes a misplayed card back.",
+   "sets": [
+    "M1",
+    "M2"
+   ]
+  }
+ ]
 }

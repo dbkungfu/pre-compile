@@ -18,3 +18,9 @@ A companion app for the Compile card game's official solo mode (Main 3).
 
 Match history is saved in each browser's local storage, separately on each device.
 Use **Record → Backup** to copy or download a backup, and **Restore** to load it on another device.
+
+## License
+
+PRE.COMPILE is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, copy, change and share it for noncommercial purposes. Commercial use is not allowed.
+
+Compile is a card game by its publisher. PRE.COMPILE is a fan-made companion and is not affiliated with or endorsed by the publisher.
