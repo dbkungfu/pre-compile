@@ -137,7 +137,7 @@ Every push to `main` updates the site automatically. If your phone still shows t
 
 ### Install on your phone
 
-Open the site and use **Add to Home Screen**: on iPhone it's in Safari's Share menu, on Android in the browser menu. The app then opens full screen and works offline.
+Open the site and use **Add to Home Screen** from the browser's menu or Share button. On iPhone, open the site in **Chrome** (see [Your data](#your-data) for why). The app then opens full screen and works offline.
 
 ## Your data
 
@@ -146,7 +146,13 @@ Nothing is sent anywhere. Match history, favourites, achievements and settings s
 | Browser | Where records are kept |
 |---|---|
 | Android (Chrome, Samsung Internet), desktop Chrome/Edge | In `precompile-records.json` in a folder you choose, and in the browser |
-| iPhone (any browser), Firefox, Safari on Mac | In the browser only, so export a backup now and then |
+| iPhone: **Chrome** (recommended) | In the browser only, so export a backup now and then |
+| iPhone: **Safari** | ⚠ Records may not be kept between visits (see below) |
+| Firefox, Safari on Mac | In the browser only, so export a backup now and then |
+
+> **⚠ iPhone users: use Chrome, not Safari.**
+> In testing on an iPhone, Safari didn't keep PRE.COMPILE's records between visits, so every match had to be exported and restored again. Chrome on the same iPhone kept them with no problem. Install **Google Chrome** from the App Store and open the site there.
+> If you do use Safari, tap **Record › Export file** after each session and **Restore from file** the next time you open the app.
 
 Each copy of the app keeps its own records. Your phone and computer don't share data, and neither do the GitHub Pages site, the Netlify site, or `index.html` opened from a folder.
 
