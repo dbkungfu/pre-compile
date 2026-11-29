@@ -139,7 +139,7 @@ Compare the version in your app with the latest one on GitHub:
 - **Your version:** in PRE.COMPILE it's the small number next to the logo at the top (for example **v2.5.2**), and at the bottom of every page with the date.
 - **Latest version:** open https://github.com/dbkungfu/pre-compile. The newest number is under **Releases** on the right, and in the **Version** line at the top of this README.
 
-If GitHub shows a higher number, there's an update. Your fork shows it too: on your copy's GitHub page, a line under the green **Code** button says your branch is **"X commits behind dbkungfu/pre-compile:main"**. If it says "up to date", you have the latest.
+If GitHub shows a higher number, there's an update. Your fork shows it too: on your copy's GitHub page, the bar just above the file list says your branch is **"X commits behind dbkungfu/pre-compile:main"**. If it says "up to date", you have the latest.
 
 #### Update to the new version
 
