@@ -6,7 +6,7 @@ Pick an official solo scenario, lock in a trio for you and the BOT, then play th
 
 ![PRE.COMPILE draft screen](docs/hero.jpg)
 
-**Version 2.3.4** · created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · single-file web app · works offline once added to your home screen
+**Version 2.5.0** · created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · single-file web app · works offline once added to your home screen
 
 ---
 
@@ -17,8 +17,10 @@ The 12 official solo scenarios, 6 Regular and 6 Advanced, plus a custom BOT. Tap
 
 ![Choosing a scenario](docs/scenario.gif)
 
-### 71 ready-made combos
+### 107 ready-made combos
 Every combo has a category (Aggressive, Defensive, Control, Engine, Stealth, Tempo, Comeback, Fun or Beginner), a one-line flavour text, and **Tips** on how the cards work together. Use the suggested combo, shuffle for another, or browse the full list, sorted by category and name. After you choose, the app scrolls back to the VS table.
+
+**Only own one Main box?** 39 combos need just one box: 13 each for Main 1, Main 2 and Main 3. With any **two** Main boxes you can play 36 combos: 13 from each box, plus 10 that mix the two. Tick only the sets you own and the app shows only combos you can play. **How to › Combos** has a filter for them, and tags each one-box combo with a gold **MAIN 2 ONLY** style label.
 
 ![Choosing a combo](docs/combo.gif)
 
@@ -67,8 +69,8 @@ The combos are stored in `combos.json` and built into `index.html`. Each one rec
 
 | Designed by | Combos |
 |---|---|
-| Claude Opus 5.5 | 56 |
-| gpt-6.2-astra (Codex) | 12 |
+| Claude Opus 5.5 | 83 |
+| gpt-6.2-astra (Codex) | 21 |
 | GPT-6 (Codex) | 3 |
 
 Every combo was checked against the full card text of all 270 cards: each card it mentions exists, no two combos share the same trio, and the sets match its protocols.
