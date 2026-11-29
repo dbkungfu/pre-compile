@@ -6,7 +6,7 @@ Pick an official solo scenario, lock in a trio for you and the BOT, then play th
 
 ![PRE.COMPILE draft screen](docs/hero.jpg)
 
-**Version 2.5.0** · created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · single-file web app · works offline once added to your home screen
+**Version 2.5.2** · created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · single-file web app · works offline once added to your home screen
 
 ---
 
@@ -52,6 +52,8 @@ Tap **I WON** or **BOT WON**, rate your trio and save it as a favourite if you l
 
 ## How to use
 
+**Try the demo:** https://dbkungfu.github.io/pre-compile/. It runs in your browser with nothing to install. For your own copy, see [Deploy](#deploy).
+
 1. **Set up.** Tick the sets you own and choose Regular or Advanced.
 2. **Choose a level.** Tap LVL 1–6 to preview it, then tap it again or ▶ START. ✦ lets you build a custom BOT.
 3. **Pick your 3.** Use the suggested combo, browse All combos, or tap any of your cards to swap it.
@@ -83,7 +85,7 @@ Every combo was checked against the full card text of all 270 cards: each card i
 |---|---|
 | `index.html` | The whole app. Open it in a browser, or deploy this folder. |
 | `combos.json` | The combo library. When the site is hosted, the app reads this file. When you open `index.html` straight from the folder, it uses the copy built into the page. |
-| `svg/` | One icon per combo. |
+| `svg/` | One icon per combo. Optional: the same icons are built into `index.html`. |
 | `sw.js` | Service worker that makes the app work offline. |
 | `bg.jpg`, icons, `site.webmanifest` | Background image and home-screen icons. |
 | `docs/` | Images and animations for this README. |
@@ -94,11 +96,11 @@ You don't need to install anything to use PRE.COMPILE on a desktop or laptop.
 
 ### 1. Download it
 
-1. Open https://github.com/dbkungfu/pre-compile.
-2. Click the green **Code** button, then **Download ZIP**.
-3. Unzip it: right-click the file and choose **Extract All** on Windows, or double-click it on a Mac. You get a folder called `pre-compile-main`. Move it anywhere you like, such as Documents.
+1. Open the latest release: https://github.com/dbkungfu/pre-compile/releases/latest
+2. Under **Assets**, click **Source code (zip)**.
+3. Unzip it: right-click the file and choose **Extract All** on Windows, or double-click it on a Mac. You get a folder named something like `pre-compile-2.5.2`. Move it anywhere you like, such as Documents.
 
-To get a newer version later, download the ZIP again and replace the folder. Your records aren't stored in the folder, so they're safe.
+To get a newer version later, download the latest release again and replace the folder. Your records aren't stored in the folder, so they're safe.
 
 ### 2. Open it
 
@@ -108,7 +110,7 @@ Double-click **`index.html`** in the folder. PRE.COMPILE opens in your web brows
 - Tip: bookmark the page so you can open it again in one click.
 - Use the same browser each time. Each browser keeps its own records.
 
-If you'd like to install it as an app or use it offline on your phone, use the online version at https://dbkungfu.github.io/pre-compile/ instead.
+If you'd like to install it as an app or use it offline on your phone, put it online with GitHub Pages or Netlify instead (see [Deploy](#deploy)).
 
 ### 3. Keep your records safe
 
@@ -121,15 +123,32 @@ Records from your phone don't appear on your computer automatically. Use **Expor
 
 ### Option 1: GitHub Pages (recommended)
 
-The app files sit at the root of this repo, so GitHub can host them as they are.
+This gives you your own free copy of PRE.COMPILE online. You need a free GitHub account: sign up at https://github.com/signup if you don't have one.
 
-1. Push the latest files to GitHub.
-2. In the repo, open **Settings › Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Choose the **main** branch and the **/ (root)** folder, then tap **Save**.
-5. After a minute or two the site is live at **https://dbkungfu.github.io/pre-compile/**. The link also shows at the top of the Pages settings.
+1. Sign in to GitHub and open https://github.com/dbkungfu/pre-compile.
+2. Click **Fork** (top right), then **Create fork**. This makes a copy of the app in your own account.
+3. In your copy, open **Settings › Pages**.
+4. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+5. Choose the **main** branch and the **/ (root)** folder, then click **Save**.
+6. After a minute or two your site is live at **https://YOUR-USERNAME.github.io/pre-compile/**, with your GitHub username in place of YOUR-USERNAME. The link also shows at the top of the Pages settings.
 
-Every push to `main` updates the site automatically. If your phone still shows the old version, close the app and open it again; the offline cache refreshes when the version number changes.
+#### Is there a new version?
+
+Compare the version in your app with the latest one on GitHub:
+
+- **Your version:** in PRE.COMPILE it's the small number next to the logo at the top (for example **v2.5.2**), and at the bottom of every page with the date.
+- **Latest version:** open https://github.com/dbkungfu/pre-compile. The newest number is under **Releases** on the right, and in the **Version** line at the top of this README.
+
+If GitHub shows a higher number, there's an update. Your fork shows it too: on your copy's GitHub page, a line under the green **Code** button says your branch is **"X commits behind dbkungfu/pre-compile:main"**. If it says "up to date", you have the latest.
+
+#### Update to the new version
+
+1. Open your copy on GitHub (`github.com/YOUR-USERNAME/pre-compile`).
+2. Click **Sync fork**, then **Update branch**.
+3. Wait a minute or two while your site updates by itself.
+4. On your phone, close PRE.COMPILE completely and open it again. The version number at the top should now match GitHub. If it doesn't, close and reopen it once more; the app refreshes its offline copy when the version changes.
+
+Your records stay on your phone or computer, so updating doesn't touch them.
 
 ### Option 2: Netlify Drop
 
