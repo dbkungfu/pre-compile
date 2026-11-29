@@ -6,7 +6,7 @@ Pick an official solo scenario, lock in a trio for you and the BOT, then play on
 
 ![PRE.COMPILE draft screen](docs/hero.jpg)
 
-**Version 2.5.2** · created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · works offline once added to your home screen
+Created by [dbkungfu@bgg](https://boardgamegeek.com/user/dbkungfu) · works offline once added to your home screen
 
 ---
 
@@ -87,7 +87,7 @@ You need a free GitHub account (https://github.com/signup).
 3. Set **Source** to **Deploy from a branch**, choose **main** and **/ (root)**, then click **Save**.
 4. In a minute or two, your site is live at **https://YOUR-USERNAME.github.io/pre-compile/**.
 
-**Is there a new version?** Your version is the number next to the logo in the app (for example **v2.5.2**). The latest is under **Releases** on https://github.com/dbkungfu/pre-compile. Your fork's GitHub page also says **"X commits behind"** when there's an update.
+**Is there a new version?** Your version is the number next to the logo in the app. The latest is under **Releases** on https://github.com/dbkungfu/pre-compile. Your fork's GitHub page also says **"X commits behind"** when there's an update.
 
 **To update:**
 1. Open your fork on GitHub, then click **Sync fork** › **Update branch**.
